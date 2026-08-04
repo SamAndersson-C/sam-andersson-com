@@ -384,6 +384,22 @@ footer small{color:var(--ink-dim);font-size:11px;letter-spacing:.5px;text-transf
         <div class="card" data-cat="preprint" role="button" tabindex="0" aria-expanded="false">
           <div class="pub-head">
             <canvas class="pub-canvas" aria-hidden="true"></canvas>
+            <span class="chip chip-pre">Preprint</span>
+            <span class="pub-index">05</span>
+          </div>
+          <div class="pub-body">
+            <span class="pub-venue">arXiv · stat.ML · 2026</span>
+            <h4 class="pub-title">Finite-Probe Total-Variation Certificates for Finite-Basis Drifting Models</h4>
+            <div class="pub-abstract-wrap"><p class="pub-abstract">With Ricky Molén. Develops a held-out total-variation certificate for finite-basis drifting models by expressing finitely sampled numerator drift as vec(V<sub>X</sub>)&nbsp;=&nbsp;M&thinsp;c. The certificate propagates field-estimation error, operator-calibration error, representation residuals, and probe conditioning, and abstains when the observability margin is nonpositive. The analysis also identifies rank and symmetry degeneracies and proves large-bandwidth collapse toward mean matching.</p></div>
+            <div class="pub-foot">
+              <a class="pub-link" href="https://arxiv.org/abs/2608.01547" target="_blank" rel="noopener">View preprint <i class='bx bx-right-arrow-alt'></i></a>
+              <span class="pub-toggle">Summary <i class='bx bx-chevron-down'></i></span>
+            </div>
+          </div>
+        </div>
+        <div class="card" data-cat="preprint" role="button" tabindex="0" aria-expanded="false">
+          <div class="pub-head">
+            <canvas class="pub-canvas" aria-hidden="true"></canvas>
             <span class="chip chip-pre">Preprint · under review</span>
             <span class="pub-index">02</span>
           </div>
@@ -431,22 +447,6 @@ footer small{color:var(--ink-dim);font-size:11px;letter-spacing:.5px;text-transf
           </div>
         </div>
 
-        <div class="card" data-cat="inprep" role="button" tabindex="0" aria-expanded="false">
-          <div class="pub-head">
-            <canvas class="pub-canvas" aria-hidden="true"></canvas>
-            <span class="chip chip-prep">In preparation</span>
-            <span class="pub-index">05</span>
-          </div>
-          <div class="pub-body">
-            <span class="pub-venue">Working draft · 2026</span>
-            <h4 class="pub-title">When does small drift certify distribution matching? Observability and conditioning in drifting models</h4>
-            <div class="pub-abstract-wrap"><p class="pub-abstract">An observability and conditioning analysis of drifting generative models — sampled drift recast as the linear system vec(V<sub>X</sub>)&nbsp;=&nbsp;M&thinsp;c — showing that small or zero drift certifies distribution matching only through the conditioning σ<sub>min</sub>(M), with empirical drift certificates under sampling noise and a large-bandwidth collapse mechanism that produces false zero drift.</p></div>
-            <div class="pub-foot">
-              <span class="pub-soon">Coming soon</span>
-              <span class="pub-toggle">Summary <i class='bx bx-chevron-down'></i></span>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -668,8 +668,8 @@ document.querySelectorAll('.portfolio-grid .pub-link').forEach(a =>
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  const KINDS = ['timeseries','hmm','hsmm','classifier','drift'];   // order matches cards 01-05
-  const HUES  = [[120,150,172],[120,162,150],[168,160,148],[140,150,178],[128,152,176]];
+  const KINDS = ['timeseries','drift','hmm','hsmm','classifier'];   // DOM order: cards 01, 05, 02, 03, 04
+  const HUES  = [[120,150,172],[128,152,176],[120,162,150],[168,160,148],[140,150,178]];
   const rnd = () => Math.random();
   const gauss = () => (rnd()+rnd()+rnd()-1.5)/1.5;
 
