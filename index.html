@@ -43,8 +43,9 @@ button{cursor:pointer}
 .dot{font-family:Doto,"Schibsted Grotesk",monospace;font-weight:900;font-variation-settings:"ROND" 100;font-variant-numeric:tabular-nums}
 
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:radial-gradient(75vw 48vh at 74% 110%,rgba(255,118,60,.42),rgba(255,46,140,.2) 46%,rgba(255,46,140,0) 74%),linear-gradient(180deg,#0c0530 0%,#1c0a4c 36%,#3f1169 68%,#74196f 88%,#a02a63 100%)}
-#cloud,#over{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none}
-#cloud{z-index:0}#over{z-index:1}
+#cloud,#halo,#over{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none}
+#cloud,#halo{z-index:0}#over{z-index:1}
+@media(hover:hover) and (pointer:fine){#cloud,#halo{mix-blend-mode:plus-lighter}} /* on a computer the dots add their light to the sky; phones lay them on top, which every browser can do */
 header,main,footer{position:relative;z-index:2}
 
 #cur{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .12s}#cur svg{position:absolute;left:0;top:0;overflow:visible}
@@ -180,6 +181,7 @@ footer{padding:10px var(--side) calc(var(--bar) + 26px);display:flex;flex-wrap:w
 #bar .btns{display:flex;gap:4px;align-items:center}
 #bar button{border:0;background:none;min-width:44px;height:44px;padding:0 8px;display:inline-flex;align-items:center;gap:9px;border-radius:6px;white-space:nowrap}
 @media(hover:hover){#bar button:hover{background:rgba(223,205,246,.15)}}
+#bar #play.off{padding:0 14px 0 10px;font-size:15px;font-weight:650;background:linear-gradient(90deg,#d81b84,#e0503c)}#play.off .vh{position:static;width:auto;height:auto;clip-path:none}
 #bar svg.ic{width:20px;height:20px;fill:currentColor;flex:none}
 #bar .dot{font-size:27px;line-height:1}
 #scrub{position:relative;height:100%;touch-action:none;cursor:ew-resize;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -394,7 +396,9 @@ footer{padding:10px var(--side) calc(var(--bar) + 26px);display:flex;flex-wrap:w
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, smooth=x=>(x=clamp(x),x*x*(3-2*x)), TAU=Math.PI*2;
 const root=document.documentElement; root.classList.add('js');
-const keep={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const keep={ // "play" is remembered for good, "pause" only for this visit, so one stray tap cannot leave the page frozen
+  get(){try{return sessionStorage.getItem('motion')||(localStorage.getItem('motion')==='on'?'on':null)}catch{return null}},
+  set(v){try{sessionStorage.setItem('motion',v);if(v==='on')localStorage.setItem('motion',v);else localStorage.removeItem('motion')}catch{}}};
 
 /* ---------- seeded random numbers ---------- */
 const uniform=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -435,7 +439,8 @@ function textMix(lines,tail='',rows=14,gap=5){ // tail: letters after the name, 
   c.width=cols*S;c.height=H*S;x.font=font(px);if('letterSpacing' in x)x.letterSpacing=S*.5+'px';x.fillStyle='#fff';
   lines.forEach((l,i)=>x.fillText(l,S*.5,top+rows*S+i*(rows+gap)*S));
   if(tail){x.font=font(px*.5);x.fillText(tail,S*3+last,top+rows*S+(lines.length-1)*(rows+gap)*S)}
-  const im=x.getImageData(0,0,c.width,c.height).data,mu=[]; let sum=0;
+  const im=x.getImageData(0,0,c.width,c.height).data,mu=[]; let sum=0,odd=0;
+  for(let r=1;r<=c.height;r++)odd+=im[4*r*c.width-1]>64;if(odd>c.height/4){blind=true;cover();return noiseBall()} // the last column is always empty, so this browser hands back made-up pixels: keep the plain name
   for(let q=0;q<cols;q++)for(let r=0;r<H;r++){let a=0;for(let i=0;i<S;i++)for(let j=0;j<S;j++)a+=im[4*((r*S+i)*c.width+q*S+j)+3];
     a/=255*S*S;if(a>.32){sum+=smooth((a-.2)/.5);mu.push([q-(cols-1)/2,(H-1)/2-r,sum])}}
   if(!mu.length)return noiseBall();
@@ -542,8 +547,9 @@ SEC.forEach(s=>{s.label=s.label||s.el.dataset.short});
 const LAST=SEC.length-1;
 
 /* ---------- WebGL ---------- */
-const cloud=$('#cloud'),over=$('#over'),ink=over.getContext('2d');
-const gl=cloud.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance'});
+let cloud=$('#cloud'),cpu=null,blind=false;const over=$('#over'),ink=over.getContext('2d');
+const shaky=/Firefox/.test(navigator.userAgent)&&(/Android/.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches); // Firefox on Android (a tablet may call itself a desktop) can lose a WebGL picture, or fail to show it, without telling the page: it gets the backup below from the start
+const gl=shaky?null:cloud.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance'});
 const VS=`
 attribute vec4 aA,aB,aZ;
 uniform mat3 uRA,uRB,uQ;uniform vec4 uCA,uCB,uMix,uPoke,uLamp,uLook,uView,uExtra;
@@ -568,21 +574,25 @@ void main(){
   gl_PointSize=uLook.x*uView.z*x.z*(1.+.25*n)*(1.+.55*lamp);
 }`;
 const FS=`precision mediump float;varying vec4 vC;uniform vec4 uSoft;
-void main(){float r=length(gl_PointCoord-.5)*2.;float a=uSoft.x>.5?pow(max(0.,1.-r),2.):1.-smoothstep(.35,1.,r);gl_FragColor=vec4(vC.rgb*vC.a*a,0.);}`;
-let ok=!!gl,uni={},bufZ,bufSnap;
+void main(){float r=length(gl_PointCoord-.5)*2.;float a=uSoft.x>.5?pow(max(0.,1.-r),2.):1.-smoothstep(.35,1.,r);vec3 c=vC.rgb*vC.a*a;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`; // alpha has to cover the light: some browsers throw away colour that has none
+let ok=!!gl,uni={},bufZ,bufSnap,proof=0,falls=0,fell=-1e9;
+const cover=()=>root.classList.toggle('gl',ok&&!blind); // hides the plain name, but only while the cloud can spell it
 function setup(){try{
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
   const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));
   ['aA','aB','aZ'].forEach((n,i)=>gl.bindAttribLocation(P,i,n));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
   for(const n of['uRA','uRB','uQ','uCA','uCB','uMix','uPoke','uLamp','uLook','uView','uExtra','uSoft'])uni[n]=gl.getUniformLocation(P,n);
   bufZ=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufZ);gl.bufferData(gl.ARRAY_BUFFER,Z,gl.STATIC_DRAW);bufSnap=gl.createBuffer();
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);[0,1,2].forEach(i=>gl.enableVertexAttribArray(i));gl.clearColor(0,0,0,0);
-  root.classList.add('gl');
-}catch(e){ok=false;console.warn('Cloud unavailable:',e.message)}}
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);[0,1,2].forEach(i=>gl.enableVertexAttribArray(i));gl.clearColor(0,0,0,0);proof=0;
+}catch(e){ok=false;console.warn('WebGL unavailable:',e.message)}cover()}
 if(ok)setup();
-cloud.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false;jump=null;root.classList.remove('gl');ink.setTransform(1,0,0,1,0,0);ink.clearRect(0,0,over.width,over.height);dirty=false}); // phones do this to pages in the background
-cloud.addEventListener('webglcontextrestored',()=>{ok=true;setup();if(!ok)return;for(const s of SEC)if(s.now)new Set([...s.states,s.now]).forEach(x=>{x.vbo=null;upload(x)});jump=goal=null;p=prev=chain(scrollY)});
-const upload=(s,data)=>{if(!ok)return;s.vbo=s.vbo||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,s.vbo);gl.bufferData(gl.ARRAY_BUFFER,data||s.data,gl.DYNAMIC_DRAW)};
+cloud.addEventListener('webglcontextlost',e=>{e.preventDefault();if(cpu)return;ok=false;jump=null;cover();const at=performance.now();falls=at-fell<5000?falls+1:1;fell=at;if(falls>2)return plain();rescue();ink.setTransform(1,0,0,1,0,0);ink.clearRect(0,0,over.width,over.height);dirty=false}); // phones do this to pages in the background
+cloud.addEventListener('webglcontextrestored',()=>{if(cpu)return release();ok=true;setup();if(!ok)return;for(const s of SEC)if(s.now)new Set([...s.states,s.now]).forEach(x=>{x.vbo=null;upload(x)});jump=goal=null;p=prev=chain(scrollY)});
+const release=()=>{const x=gl&&gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()}; // give a context we no longer use back to the phone
+const rescue=()=>setTimeout(()=>{if(ok)return;if(document.hidden)document.addEventListener('visibilitychange',rescue,{once:true});else plain()},2500); // not handed back in time: carry on without it
+const blank=mid=>{ // a few phones accept every call and draw nothing, so read the picture back around the middle of the cloud
+  const w=gl.drawingBufferWidth,H=gl.drawingBufferHeight,h=Math.min(240,H>>2),b=new Uint32Array(w*h);gl.readPixels(0,clamp(H-mid*view.d-h/2,0,H-h)|0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(b.buffer));return!b.some(v=>v)};
+const upload=(s,data)=>{if(!ok||cpu)return;s.vbo=s.vbo||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,s.vbo);gl.bufferData(gl.ARRAY_BUFFER,data||s.data,gl.DYNAMIC_DRAW)};
 function ready(s){ // targets are sampled the first time they are needed
   if(s.now)return s.now;const m=s.make();s.info=m;s.states=m.states||[m];s.states.forEach(x=>upload(x));return s.now=s.states[s.state];
 }
@@ -590,8 +600,10 @@ function ready(s){ // targets are sampled the first time they are needed
 /* ---------- layout ---------- */
 const view={w:1,h:1,d:1};
 function measure(){
+  awake=clock2+1.5;
   view.w=cloud.clientWidth;view.h=cloud.clientHeight;view.d=Math.min(devicePixelRatio||1,2);
-  for(const c of[cloud,over]){const w=Math.round(view.w*view.d),h=Math.round(view.h*view.d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}}
+  for(const c of cpu?[over]:[cloud,over]){const w=Math.round(view.w*view.d),h=Math.round(view.h*view.d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}}
+  if(cpu)room();
   const y=scrollY;SEC.forEach(s=>{const r=s.stage.getBoundingClientRect(),b=s.el.getBoundingClientRect();s.x=r.left;s.y=r.top+y;s.w=r.width;s.h=r.height;s.top=b.top+y});
   track();
 }
@@ -601,7 +613,7 @@ const EYE=[1,0,0,0,1,0,0,0,1];
 
 /* ---------- state of the transport ---------- */
 let sweep=0,clock=0,last=0,p=0,dp=0,prev=0,jump=null,goal=null,settle=0,burst=1,held=true,burst0=0,q0=.7,q1=.4;
-let motion=keep.get('motion')?keep.get('motion')==='on':!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let motion=keep.get()?keep.get()==='on':!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mouse={x:-1e4,y:-1e4,px:0,vx:0,sx:0,sy:0,tilt:0,glow:1,hit:-9,flick:-9,seen:false,field:false,link:false,down:false,touch:false,off:null,hx:0,hy:0};
 const snap=new Float32Array(N*4);
 const T={A:null,B:null,t:0,s:0,burst:0,fade:1,extra:[2,0,0,0],poke:[0,0,1,0],lamp:[0,0,1,0],turn:0};     // what is on screen now
@@ -623,11 +635,12 @@ function where(i,o,base){ // the shader's position, on the CPU
 }
 function freeze(){ // keep the cloud exactly where it is and use that as the next starting distribution
   const o=[0,0],dA=T.A.data,dB=T.B.data;for(let i=0;i<N;i++){where(i,o,true);const j=4*i,w=T.t<.5?dA[j+3]:dB[j+3];snap[j]=o[0];snap[j+1]=-o[1];snap[j+2]=0;snap[j+3]=w}
-  gl.bindBuffer(gl.ARRAY_BUFFER,bufSnap);gl.bufferData(gl.ARRAY_BUFFER,snap,gl.DYNAMIC_DRAW);const s=T.t<.5?T.A:T.B;burst0=-99;
+  if(!cpu){gl.bindBuffer(gl.ARRAY_BUFFER,bufSnap);gl.bufferData(gl.ARRAY_BUFFER,snap,gl.DYNAMIC_DRAW)}const s=T.t<.5?T.A:T.B;burst0=-99;
   return{fixed:true,R:EYE,c:[0,0,1,0],size:s.size,glow:s.glow,data:snap,vbo:bufSnap,s:s.s};
 }
 function go(sec,time=1.5,kick=1){if(!ok||!T.A){p=sec.i;return}const A=freeze();jump={A,sec,from:p,t0:clock2,time:motion?time:.45,kick};}
-let clock2=0;
+let clock2=0,awake=0; // awake: until when a paused page has something new to draw
+['scroll','input','change','click','pointerdown','pointermove','touchmove','focusin','focusout'].forEach(n=>addEventListener(n,()=>awake=clock2+1.5,{passive:true,capture:true}));
 
 function tick(now){
   requestAnimationFrame(tick);
@@ -636,6 +649,10 @@ function tick(now){
   dp+=((want-prev)/Math.max(dt,.001)-dp)*Math.min(1,dt*10);prev=want;
   moveHand(dt);
   if(!ok){head(want);return}
+  try{scene(now,dt,want,k)}catch(e){console.warn('Cloud stopped:',e);if(cpu){ok=false;cover();[cloud,cpu.halo.canvas,over].forEach(c=>c.hidden=true)}else plain()} // whatever goes wrong, the page keeps its name
+}
+let drawn=0;
+function scene(now,dt,want,k){
   mouse.sx+=((mouse.x>-1e3?mouse.x/view.w-.5:0)-mouse.sx)*Math.min(1,dt*3);mouse.sy+=((mouse.y>-1e3?mouse.y/view.h-.5:0)-mouse.sy)*Math.min(1,dt*3);
   /* which pair of targets, and how far between them */
   if(jump){const f=clamp((clock2-jump.t0)/jump.time);T.A=jump.A;T.B=frameOf(jump.sec);T.t=smooth(f);
@@ -656,17 +673,56 @@ function tick(now){
   /* three percent of the samples never settle, and a slow sweep redraws text column by column */
   const F=T.t>.5?T.B:T.A,txt=motion&&F.x&&F.x.text&&!jump&&burst<.02?1:0,sw=(clock2%9)/5;sweep+=(txt-sweep)*Math.min(1,dt*3);
   T.extra=[.97,ref*.95,F.c[0]-F.c[2]*(F.x?F.x.ex:0)-160+sw*(F.c[2]*(F.x?F.x.ex:0)*2+320),sw<1?sweep*9:0];
-  draw();overlay();head(jump&&jump.from!==undefined?jump.from+(jump.sec.i-jump.from)*T.t:p);meter();pace(dt);
+  if(cpu){const calm=!jump&&burst<.02&&Math.abs(dp)<.05&&Math.abs(want-p)<.002&&!mouse.seen;if(calm&&!motion&&clock2>awake||now-drawn<(calm?30:14))return;drawn=now} // 60 pictures a second even on a 120 Hz screen, 30 while it only drifts, none while it is paused: easier on the battery
+  const t0=performance.now();draw();if(cpu)cpu.cost+=(performance.now()-t0-cpu.cost)*.1;
+  overlay();head(jump&&jump.from!==undefined?jump.from+(jump.sec.i-jump.from)*T.t:p);meter();pace(dt);
 }
 
 function draw(){
-  const A=T.A,B=T.B,t=T.t;gl.viewport(0,0,cloud.width,cloud.height);gl.clear(gl.COLOR_BUFFER_BIT);
+  const A=T.A,B=T.B,t=T.t,size=A.size+(B.size-A.size)*t,glow=(A.glow+(B.glow-A.glow)*t)*Math.sqrt(N/shown)*(compact?1.2:1),here=(t>.5?B:A).s,pick=pickHue!==null&&here&&here.id==='research'&&!jump?pickHue:-1;
+  if(cpu)return paint(size,glow,pick);
+  gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.clear(gl.COLOR_BUFFER_BIT);
   [[0,A.vbo],[1,B.vbo],[2,bufZ]].forEach(([i,b])=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(i,4,gl.FLOAT,false,0,0)});
   gl.uniformMatrix3fv(uni.uRA,false,A.R);gl.uniformMatrix3fv(uni.uRB,false,B.R);gl.uniformMatrix3fv(uni.uQ,false,T.Q);
   gl.uniform4fv(uni.uCA,A.c);gl.uniform4fv(uni.uCB,B.c);gl.uniform4f(uni.uMix,t,T.s,T.burst,T.fade);gl.uniform4fv(uni.uPoke,T.poke);gl.uniform4fv(uni.uLamp,T.lamp);gl.uniform4fv(uni.uExtra,T.extra);gl.uniform4f(uni.uView,view.w,view.h,view.d,T.ref);
-  const size=A.size+(B.size-A.size)*t,glow=(A.glow+(B.glow-A.glow)*t)*Math.sqrt(N/shown)*(compact?1.2:1),here=(t>.5?B:A).s,pick=pickHue!==null&&here&&here.id==='research'&&!jump?pickHue:-1;
   gl.uniform4f(uni.uSoft,1,0,0,0);gl.uniform4f(uni.uLook,size*15,.027*glow,T.turn,pick);gl.drawArrays(gl.POINTS,0,shown/8|0);
   gl.uniform4f(uni.uSoft,0,0,0,0);gl.uniform4f(uni.uLook,size,.44*glow,T.turn,pick);gl.drawArrays(gl.POINTS,0,shown);
+  const mid=A.c[1]+(B.c[1]-A.c[1])*t;if(view.w&&T.fade>.5&&!jump&&mid>0&&mid<view.h&&!gl.isContextLost()&&(++proof===2||proof===40)&&blank(mid))plain();
+}
+
+/* ---------- the same cloud without WebGL: fewer samples, added up in memory ---------- */
+const CELL=12,LUT=new Float32Array(771);for(let i=0;i<257;i++)LUT.set(ramp(i/256),3*i); // CELL: one square of the glow, in CSS pixels
+const DOT=Float32Array.from({length:160},(_,i)=>1-smooth((Math.sqrt((i+.5)/64)-.35)/.65)); // brightness of a dot by squared distance from its middle, 64 steps to the edge
+function plain(){
+  if(cpu)return;const c=cloud.cloneNode(false),h=cloud.cloneNode(false),soft={willReadFrequently:true},dots=c.getContext('2d',soft),halo=h.getContext('2d',soft);if(!dots||!halo)return;
+  h.id='halo';cloud.replaceWith(h,c);cloud=c;cpu={dots,halo,n:0,cost:0,most:compact?20000:36000};ok=true;shown=Math.min(shown,compact?10000:16000);slow=seen=0;say();measure();cover();release();
+}
+function room(){ // buffers the size of the screen
+  const q=clamp(Math.sqrt(7e5/(view.w*view.h||1)),1,Math.min(view.d,1.6)),up=x=>Math.max(2,Math.ceil(x)),w=up(view.w*q),h=up(view.h*q),gw=up(view.w/CELL),gh=up(view.h/CELL),c=cpu;if(c.w===w&&c.h===h)return;
+  c.dots.canvas.width=w;c.dots.canvas.height=h;c.halo.canvas.width=gw;c.halo.canvas.height=gh;
+  const im=c.dots.createImageData(w,h),gm=c.halo.createImageData(gw,gh);
+  Object.assign(c,{q,w,h,gw,gh,im,gm,px:new Uint32Array(im.data.buffer),gp:new Uint32Array(gm.data.buffer),sum:new Float32Array(3*w*h),gs:new Float32Array(3*gw*gh),hit:new Int32Array(w*h),n:0});
+}
+const solid=(r,g,b)=>{const m=Math.max(r,g,b);if(m>=255)return 0xff000000|Math.min(255,b)<<16|Math.min(255,g)<<8|Math.min(255,r);const k=255/m;return m<<24|b*k<<16|g*k<<8|r*k}; // light to a colour and the alpha that covers it
+function paint(size,glow,pick){ // follows the two shaders line by line
+  const {w,h,q,sum,hit,px,gw,gh,gs,gp}=cpu,A=T.A.data,B=T.B.data,t=T.t,E=T.extra,L=T.lamp,o=[0,0],W=view.w,H=view.h,wide=gw/W,tall=gh/H;
+  const fat=(N/shown)**.25,e=.44*glow*T.fade,f=.1*fat*fat*glow*T.fade*size*size*wide*tall,rest=T.s+T.burst*(.35+.65*T.burst/T.ref),level=v=>v<2?1:v<4?.12:.36; // the light one sample carries, sharp and soft; fewer samples make fatter dots, so a word stays as bright and as solid
+  let n=0;for(let i=0;i<cpu.n;i++)px[hit[i]]=0;gs.fill(0);
+  const add=(i,r,g,b)=>{const p=3*i;if(!(sum[p]+sum[p+1]+sum[p+2]))hit[n++]=i;sum[p]+=r;sum[p+1]+=g;sum[p+2]+=b};
+  for(let i=0;i<shown;i++){
+    where(i,o);const x=o[0],y=o[1],X=x*q-.5,Y=y*q-.5;if(!(X>=0&&Y>=0&&X<w-1&&Y<h-1))continue;
+    const j=4*i+3,a=A[j],b=B[j],u=Z[j],d=clamp((rest+(u>=E[0]?E[1]:0))/T.ref*7),l0=level(a),l=l0+(level(b)-l0)*t;let v=a%2;v+=(b%2-v)*t;v+=(.1+.36*u-v)*d*.85;
+    const lamp=L[3]?L[3]*Math.exp(-((x-L[0])**2+(y-L[1])**2)/(2*L[2]*L[2])):0;
+    const big=(1+.25*d)*(1+.55*lamp);let k=(l+(1-l)*d)*(1-.45*d)*(1+1.9*lamp);if(pick>=0)k*=Math.abs(a+(b-a)*t-pick)<.02?2:.28;
+    const c=3*(clamp(v)*256|0),r=(LUT[c]+89*lamp)*k,g=(LUT[c+1]+13*lamp)*k,s=(LUT[c+2]+51*lamp)*k;if(!(r+g+s>0))continue;
+    const R=Math.max(.9,size*q*big*fat/2),u2=64/(R*R),x1=Math.min(w-1,X+R|0),y1=Math.min(h-1,Y+R|0);
+    for(let j=Math.max(0,Math.ceil(Y-R));j<=y1;j++){const v2=(j-Y)**2;for(let i=Math.max(0,Math.ceil(X-R));i<=x1;i++){const K=e*DOT[((i-X)**2+v2)*u2|0];if(K>0)add(j*w+i,r*K,g*K,s*K)}}
+    const gx=clamp(x*wide-.5,0,gw-1.001),gy=clamp(y*tall-.5,0,gh-1.001),cx=gx|0,cy=gy|0,ax=gx-cx,ay=gy-cy; // the glow, on a coarse grid the browser smooths when it scales it up
+    for(let m=0;m<4;m++){const z=3*((cy+(m>>1))*gw+cx+(m&1)),K=f*big*big*(m&1?ax:1-ax)*(m>>1?ay:1-ay);gs[z]+=r*K;gs[z+1]+=g*K;gs[z+2]+=s*K}
+  }
+  for(let i=0;i<n;i++){const p=3*hit[i],r=sum[p],g=sum[p+1],b=sum[p+2];if(r+g+b>0){px[hit[i]]=solid(r,g,b);sum[p]=sum[p+1]=sum[p+2]=0}}
+  for(let i=0,p=0;i<gp.length;i++,p+=3)gp[i]=gs[p]+gs[p+1]+gs[p+2]>0?solid(gs[p],gs[p+1],gs[p+2]):0;
+  cpu.n=n;cpu.dots.putImageData(cpu.im,0,0);cpu.halo.putImageData(cpu.gm,0,0);
 }
 
 /* ---------- line work over the cloud ---------- */
@@ -700,7 +756,9 @@ function meter(){
   let s=0;for(let i=0;i<q.length;i++)s+=Math.abs(q[i]-g[i]);rv.textContent=(s/2/M).toFixed(2);const e=T.burst/T.ref;rt.textContent=(!motion?1:e>.01?1-e:!jump&&T.t<.004?1:T.t).toFixed(2);
 }
 let slow=0,seen=0;function pace(dt){ // drop samples, not frames; any prefix of the cloud is still a fair sample. A steady 30 fps is left alone: that is Low Power Mode, not a slow GPU
-  if(document.hidden||dt<=0)return;seen++;slow=slow*.96+dt*.04;if(seen>90&&slow>.042&&shown>16000){shown=Math.max(16000,Math.round(shown*.7/1000)*1000);say();seen=0;slow=.016}}
+  if(document.hidden||dt<=0)return;seen++;slow=slow*.96+dt*.04;if(cpu){ // aim for 8 ms of drawing a frame, whatever the screen's own rate is
+    if(seen%40===0&&(cpu.cost>11||cpu.cost<5)){const n=clamp(Math.round(shown*clamp(8/Math.max(cpu.cost,1),.5,1.5)/1000)*1000,3000,cpu.most);if(n!==shown){shown=n;say()}}return}
+  if(seen>90&&slow>.042&&shown>16000){shown=Math.max(16000,Math.round(shown*.7/1000)*1000);say();seen=0;slow=.016}}
 
 /* ---------- transport bar ---------- */
 const scrub=$('#scrub'),list=$('#scrub ol'),headEl=$('#head'),gone=$('#gonerect');let W=1;
@@ -717,8 +775,8 @@ let cur=-1;function head(q){const x=clamp(q/LAST)*W;headEl.setAttribute('cx',x.t
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const s=SEC.find(s=>'#'+s.id===a.getAttribute('href'));if(s)goal=s.i});
 addEventListener('wheel',()=>goal=null,{passive:true});addEventListener('touchmove',()=>goal=null,{passive:true});
 
-const play=$('#play');function setMotion(on){motion=on;keep.set('motion',on?'on':'off');showMotion()}
-function showMotion(){$('.vh',play).textContent=motion?'Pause motion':'Play motion';play.title=motion?'Pause motion':'Play motion';$('path',play).setAttribute('d',motion?'M5 3h3.6v14H5zM11.4 3H15v14h-3.6z':'M6 3l11 7-11 7z')}
+const play=$('#play');function setMotion(on){motion=on;keep.set(on?'on':'off');showMotion();track()}
+function showMotion(){play.classList.toggle('off',!motion);$('.vh',play).textContent=motion?'Pause motion':'Play motion';play.title=motion?'Pause motion':'Play motion';$('path',play).setAttribute('d',motion?'M5 3h3.6v14H5zM11.4 3H15v14h-3.6z':'M6 3l11 7-11 7z')}
 play.addEventListener('click',()=>setMotion(!motion));showMotion();
 $('#resample').addEventListener('click',()=>{seed=1000+Math.floor(Math.random()*9000);$('#seed').textContent=seed;const u=uniform(seed);q0=u()*TAU;q1=u()*TAU;held=false;burst0=Math.max(clock2,1.01);dice=uniform(seed+1);roll()});
 
@@ -821,7 +879,7 @@ function moveHand(dt){ // once a frame, before the cloud is drawn
 /* ---------- start ---------- */
 let touched=false;['wheel','touchstart','keydown','pointerdown'].forEach(e=>addEventListener(e,()=>touched=true,{once:true,passive:true}));
 const land=()=>{const s=SEC.find(s=>'#'+s.id===location.hash);if(s&&!touched)s.el.scrollIntoView({behavior:'instant'})}; // the script adds content above, so aim again at a linked section
-land();measure();new ResizeObserver(measure).observe(document.body);addEventListener('resize',measure);
+if(!ok)plain();land();measure();new ResizeObserver(measure).observe(document.body);addEventListener('resize',measure);
 p=prev=chain(scrollY);
 const begin=()=>{if(!held)return;SEC[0].now=null;ready(SEC[0]);land();measure();p=prev=chain(scrollY);held=false;burst0=clock2;resSay();const idle=window.requestIdleCallback||(f=>setTimeout(f,120));let k=1;const next=()=>{if(k<=LAST){ready(SEC[k++]);idle(next)}};setTimeout(()=>idle(next),2400)};
 if(ok){(document.fonts?Promise.race([document.fonts.load('800 40px "Schibsted Grotesk"'),new Promise(r=>setTimeout(r,1800))]):Promise.resolve()).then(begin,begin)}else resSay();
