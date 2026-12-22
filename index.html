@@ -33,7 +33,7 @@
 html{background:var(--ground);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);font:400 17px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration-color:var(--rose);text-decoration-thickness:2px;text-underline-offset:.22em}
-a:hover{text-decoration-color:var(--gold)}
+@media(hover:hover){a:hover{text-decoration-color:var(--gold)}}
 :focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:3px}
 p,h1,h2,h3,ol,ul,figure,fieldset{margin:0;padding:0;border:0}
 ol,ul{list-style:none}
@@ -55,7 +55,7 @@ html.cur,html.cur *{cursor:none!important}html.cur #cur{opacity:1}
 /* ---------- top line ---------- */
 header{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:4px clamp(16px,2.4vw,34px);padding:18px var(--side);z-index:3}
 header a{text-decoration:none;padding:10px 0;color:var(--ink-2)}
-header a:hover{color:var(--ink)}
+@media(hover:hover){header a:hover{color:var(--ink)}}
 header .out{margin-left:auto}
 
 /* ---------- sections ---------- */
@@ -122,7 +122,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 #index li{display:grid;grid-template-columns:66px minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 #index li:last-child{border-bottom:1px solid var(--line)}
 #index a{text-decoration:none;font-weight:600;line-height:1.28;display:block}
-#index a:hover{text-decoration:underline}
+@media(hover:hover){#index a:hover{text-decoration:underline}}
 #index a .small{display:block;font-weight:400;margin-top:3px}
 #index .yr{font-size:27px;line-height:1;color:var(--ink-2)}
 .map{display:grid;grid-template-columns:repeat(5,42px);gap:3px}
@@ -170,7 +170,7 @@ form .f label:focus-within{box-shadow:0 0 0 2px var(--gold)}
 form .f input{display:block;width:100%;border:0;background:none;padding:2px 0;font-size:17px;color:var(--ink);height:30px}
 form .end{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:10px 6px 2px 14px}
 form button{border:0;border-radius:999px;min-height:48px;padding:0 24px;font-weight:700;color:#1c0636;background:linear-gradient(90deg,#ff5fae,#ff9a5c)}
-form button:hover{background:linear-gradient(90deg,#ff8cc4,#ffd166)}
+@media(hover:hover){form button:hover{background:linear-gradient(90deg,#ff8cc4,#ffd166)}}
 
 /* ---------- footer ---------- */
 footer{padding:10px var(--side) calc(var(--bar) + 26px);display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-between}
@@ -179,23 +179,35 @@ footer{padding:10px var(--side) calc(var(--bar) + 26px);display:flex;flex-wrap:w
 #bar{position:fixed;inset:auto 0 0;z-index:5;height:var(--bar);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(12px,2vw,30px);align-items:center;padding:0 14px;background:rgba(24,9,60,.97);border-top:1px solid var(--line)}
 #bar .btns{display:flex;gap:4px;align-items:center}
 #bar button{border:0;background:none;min-width:44px;height:44px;padding:0 8px;display:inline-flex;align-items:center;gap:9px;border-radius:6px;white-space:nowrap}
-#bar button:hover{background:rgba(223,205,246,.15)}
+@media(hover:hover){#bar button:hover{background:rgba(223,205,246,.15)}}
 #bar svg.ic{width:20px;height:20px;fill:currentColor;flex:none}
 #bar .dot{font-size:27px;line-height:1}
-#scrub{position:relative;height:100%;touch-action:none;cursor:ew-resize}
+#scrub{position:relative;height:100%;touch-action:none;cursor:ew-resize;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #scrub svg{position:absolute;left:0;top:8px;width:100%;height:24px;overflow:visible}
 #scrub ol{position:absolute;left:0;right:0;bottom:4px;height:26px}
 #scrub li{position:absolute;transform:translateX(-50%)}
 #scrub li:first-child{transform:none}#scrub li:last-child{transform:translateX(-100%)}
 #scrub a{display:block;font-size:13.5px;line-height:18px;padding:3px 2px;text-decoration:none;color:var(--ink-2);white-space:nowrap}
-#scrub a:hover,#scrub a[aria-current]{color:var(--ink)}
+#scrub a[aria-current]{color:var(--ink)}@media(hover:hover){#scrub a:hover{color:var(--ink)}}
 #scrub a[aria-current]{font-weight:700}
 #read{display:flex;gap:18px;align-items:center;white-space:nowrap;font-size:14px;color:var(--ink-2)}
 #read span{display:flex;align-items:center;gap:8px}
 #read .dot{color:var(--ink);min-width:2.35em}
-@media(max-width:1400px){#scrub li a:not([aria-current]){display:none}#scrub li,#scrub li:first-child,#scrub li:last-child{left:0!important;transform:none}}
+@media(max-width:1400px){#scrub li a:not([aria-current]){display:none}#scrub li,#scrub li:first-child,#scrub li:last-child{left:0!important;transform:none}#scrub a{pointer-events:none}}
 @media(max-width:1000px){#read .tv{display:none}}
 @media(max-width:620px){#resample .lab{display:none}#read{display:none}:root{--bar:58px}}
+
+/* ---------- phones and tablets ---------- */
+@media(hover:none){#index li{cursor:pointer}}
+#bar button:active{background:rgba(223,205,246,.22)}form button:active{background:linear-gradient(90deg,#ff8cc4,#ffd166)}
+@media(max-width:619px){.role{font-size:min(25px,5.9vw)}#role{display:block;white-space:nowrap}}
+@media(max-width:389px){header{column-gap:10px}header a{font-size:15px}}
+@media(max-width:359px){header{column-gap:8px}header a{font-size:14px}}
+@media(max-width:959px){#contact .fig{order:1}#contact form{order:2}#contact .stage{height:170px;min-height:0}#message{scroll-margin-top:200px}} /* the cloud sits right above the form, so the word stays in view over the keyboard */
+@media(pointer:coarse){ /* same knob to look at, 44px to grab */
+  input[type=range]{touch-action:pan-y}
+  input[type=range]::-webkit-slider-thumb{width:44px;height:44px;margin-top:-19px;border:0;box-shadow:none;background:radial-gradient(circle,var(--ink) 5.5px,var(--ground) 6.5px 11.5px,var(--ink) 12.5px 13.5px,transparent 14.5px)}
+}
 </style>
 </head>
 <body>
@@ -395,7 +407,7 @@ const ramp=t=>{const x=clamp(t)*(RAMP.length-1),i=Math.min(RAMP.length-2,x|0);re
 const css=(t,a=1)=>`rgba(${ramp(t)},${a})`;
 
 /* ---------- samples ---------- */
-const compact=Math.min(innerWidth,screen.width||innerWidth)<700;
+const compact=Math.min(innerWidth,screen.width||innerWidth)<700||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700); // a phone is a phone in landscape too
 const N=compact?32000:96000; let shown=N;
 const say=()=>$$('.n').forEach(e=>e.textContent=shown.toLocaleString('en-GB')); say();
 const Z=new Float32Array(N*4);                       // three normals and one uniform per sample
@@ -556,9 +568,9 @@ void main(){
   gl_PointSize=uLook.x*uView.z*x.z*(1.+.25*n)*(1.+.55*lamp);
 }`;
 const FS=`precision mediump float;varying vec4 vC;uniform vec4 uSoft;
-void main(){float r=length(gl_PointCoord-.5)*2.;float a=uSoft.x>.5?pow(max(0.,1.-r),2.):smoothstep(1.,.35,r);gl_FragColor=vec4(vC.rgb*vC.a*a,0.);}`;
+void main(){float r=length(gl_PointCoord-.5)*2.;float a=uSoft.x>.5?pow(max(0.,1.-r),2.):1.-smoothstep(.35,1.,r);gl_FragColor=vec4(vC.rgb*vC.a*a,0.);}`;
 let ok=!!gl,uni={},bufZ,bufSnap;
-if(ok)try{
+function setup(){try{
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
   const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));
   ['aA','aB','aZ'].forEach((n,i)=>gl.bindAttribLocation(P,i,n));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
@@ -566,8 +578,10 @@ if(ok)try{
   bufZ=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufZ);gl.bufferData(gl.ARRAY_BUFFER,Z,gl.STATIC_DRAW);bufSnap=gl.createBuffer();
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);[0,1,2].forEach(i=>gl.enableVertexAttribArray(i));gl.clearColor(0,0,0,0);
   root.classList.add('gl');
-  cloud.addEventListener('webglcontextlost',()=>{ok=false;root.classList.remove('gl')});
-}catch(e){ok=false;console.warn('Cloud unavailable:',e.message)}
+}catch(e){ok=false;console.warn('Cloud unavailable:',e.message)}}
+if(ok)setup();
+cloud.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false;jump=null;root.classList.remove('gl');ink.setTransform(1,0,0,1,0,0);ink.clearRect(0,0,over.width,over.height);dirty=false}); // phones do this to pages in the background
+cloud.addEventListener('webglcontextrestored',()=>{ok=true;setup();if(!ok)return;for(const s of SEC)if(s.now)new Set([...s.states,s.now]).forEach(x=>{x.vbo=null;upload(x)});jump=goal=null;p=prev=chain(scrollY)});
 const upload=(s,data)=>{if(!ok)return;s.vbo=s.vbo||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,s.vbo);gl.bufferData(gl.ARRAY_BUFFER,data||s.data,gl.DYNAMIC_DRAW)};
 function ready(s){ // targets are sampled the first time they are needed
   if(s.now)return s.now;const m=s.make();s.info=m;s.states=m.states||[m];s.states.forEach(x=>upload(x));return s.now=s.states[s.state];
@@ -588,7 +602,7 @@ const EYE=[1,0,0,0,1,0,0,0,1];
 /* ---------- state of the transport ---------- */
 let sweep=0,clock=0,last=0,p=0,dp=0,prev=0,jump=null,goal=null,settle=0,burst=1,held=true,burst0=0,q0=.7,q1=.4;
 let motion=keep.get('motion')?keep.get('motion')==='on':!matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mouse={x:-1e4,y:-1e4,px:0,vx:0,sx:0,sy:0,tilt:0,glow:1,hit:-9,flick:-9,seen:false,field:false,link:false,down:false};
+const mouse={x:-1e4,y:-1e4,px:0,vx:0,sx:0,sy:0,tilt:0,glow:1,hit:-9,flick:-9,seen:false,field:false,link:false,down:false,touch:false,off:null,hx:0,hy:0};
 const snap=new Float32Array(N*4);
 const T={A:null,B:null,t:0,s:0,burst:0,fade:1,extra:[2,0,0,0],poke:[0,0,1,0],lamp:[0,0,1,0],turn:0};     // what is on screen now
 function frameOf(s,x=ready(s)){
@@ -617,7 +631,7 @@ let clock2=0;
 
 function tick(now){
   requestAnimationFrame(tick);
-  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clock2+=dt;if(motion)clock+=dt;
+  const gap=Math.max(0,(now-last)/1000),dt=Math.min(.05,gap);last=now;clock2+=Math.min(.25,gap);if(motion)clock+=dt;
   const y=scrollY,want=chain(y),k=1-Math.exp(-dt*9);
   dp+=((want-prev)/Math.max(dt,.001)-dp)*Math.min(1,dt*10);prev=want;
   moveHand(dt);
@@ -685,8 +699,8 @@ function meter(){
   for(let i=0;i<pts.length;i+=2)q[bin(pts[i],pts[i+1])]++;for(let i=0;i<M;i++){where(i,o);g[bin(o[0],o[1])]++}
   let s=0;for(let i=0;i<q.length;i++)s+=Math.abs(q[i]-g[i]);rv.textContent=(s/2/M).toFixed(2);const e=T.burst/T.ref;rt.textContent=(!motion?1:e>.01?1-e:!jump&&T.t<.004?1:T.t).toFixed(2);
 }
-let slow=0,seen=0;function pace(dt){ // drop samples, not frames; any prefix of the cloud is still a fair sample
-  if(document.hidden||dt<=0)return;seen++;slow=slow*.96+dt*.04;if(seen>90&&slow>.03&&shown>16000){shown=Math.max(16000,Math.round(shown*.7/1000)*1000);say();seen=0;slow=.016}}
+let slow=0,seen=0;function pace(dt){ // drop samples, not frames; any prefix of the cloud is still a fair sample. A steady 30 fps is left alone: that is Low Power Mode, not a slow GPU
+  if(document.hidden||dt<=0)return;seen++;slow=slow*.96+dt*.04;if(seen>90&&slow>.042&&shown>16000){shown=Math.max(16000,Math.round(shown*.7/1000)*1000);say();seen=0;slow=.016}}
 
 /* ---------- transport bar ---------- */
 const scrub=$('#scrub'),list=$('#scrub ol'),headEl=$('#head'),gone=$('#gonerect');let W=1;
@@ -694,10 +708,11 @@ list.innerHTML=SEC.map((s,i)=>`<li style="left:${i/LAST*100}%"><a href="#${s.id}
 function track(){W=scrub.clientWidth;const up=[],dn=[];for(let i=0;i<LAST;i++)for(let j=0;j<=20;j++){const t=smooth(j/20),h=1.1+Math.sqrt(2*t*(1-t))*13,x=((i+j/20)/LAST*W).toFixed(1);up.push(x+','+(12-h).toFixed(1));dn.unshift(x+','+(12+h).toFixed(1))}
   const d='M'+up.concat(dn).join('L')+'Z';$('#wave0').setAttribute('d',d);$('#wave1').setAttribute('d',d)}
 let cur=-1;function head(q){const x=clamp(q/LAST)*W;headEl.setAttribute('cx',x.toFixed(1));gone.setAttribute('width',x.toFixed(1));const c=Math.round(q);if(c!==cur){cur=c;tabs.forEach((a,i)=>i===c?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}}
-{ let drag=false,moved=0,x0=0;const move=e=>{const r=scrub.getBoundingClientRect(),q=clamp((e.clientX-r.left)/r.width)*LAST,i=Math.min(LAST-1,q|0);scrollTo({top:SEC[i].top+(SEC[i+1].top-SEC[i].top)*(q-i),behavior:'instant'})};
-  scrub.addEventListener('pointerdown',e=>{drag=true;moved=0;x0=e.clientX});
-  addEventListener('pointermove',e=>{if(!drag)return;if(!moved&&Math.abs(e.clientX-x0)<5)return;moved=1;move(e)});
-  addEventListener('pointerup',e=>{if(drag&&!moved&&!e.target.closest('#scrub a')&&scrub.contains(e.target))move(e);drag=false});
+{ let drag=null,moved=0,x0=0;const move=e=>{const r=scrub.getBoundingClientRect(),q=clamp((e.clientX-r.left)/r.width)*LAST,i=Math.min(LAST-1,q|0);scrollTo({top:SEC[i].top+(SEC[i+1].top-SEC[i].top)*(q-i),behavior:'instant'})};
+  scrub.addEventListener('pointerdown',e=>{if(drag!==null||!e.isPrimary)return;drag=e.pointerId;moved=0;x0=e.clientX});
+  addEventListener('pointermove',e=>{if(drag!==e.pointerId)return;if(!moved&&Math.abs(e.clientX-x0)<5)return;moved=1;move(e)});
+  addEventListener('pointerup',e=>{if(drag!==e.pointerId)return;if(!moved&&scrub.contains(e.target)&&!e.target.closest('#scrub a'))move(e);drag=null});
+  addEventListener('pointercancel',e=>{if(drag===e.pointerId)drag=null});
   scrub.addEventListener('dragstart',e=>e.preventDefault());scrub.addEventListener('click',e=>{if(moved)e.preventDefault()},true); }
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const s=SEC.find(s=>'#'+s.id===a.getAttribute('href'));if(s)goal=s.i});
 addEventListener('wheel',()=>goal=null,{passive:true});addEventListener('touchmove',()=>goal=null,{passive:true});
@@ -720,11 +735,17 @@ function resolve(el,text){ // letters settle in random order
   const f=()=>{const t=(performance.now()-t0)/1000;el.textContent=[...text].map((c,i)=>c===' '||t>at[i]?c:abc[Math.random()*26|0]).join('');if(t<.6)spin=requestAnimationFrame(f);else el.textContent=text};f()}
 function roll(){const q=showOdds();let u=dice(),i=0;while(u>q[i]&&i<q.length-1)u-=q[i++];lis.forEach((l,j)=>l.classList.toggle('hit',i===j));if(role.dataset.now!==ROLES[i][0]){role.dataset.now=ROLES[i][0];resolve(role,ROLES[i][0])}}
 temp.addEventListener('input',showOdds);temp.addEventListener('change',roll);showOdds();lis[0].classList.add('hit');role.dataset.now=ROLES[0][0];
-setInterval(()=>{if(motion&&!document.hidden&&scrollY<innerHeight*.7)roll()},3200);
+let busy=false;temp.addEventListener('pointerdown',()=>busy=true);['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>busy=false));
+setInterval(()=>{if(motion&&!busy&&!document.hidden&&scrollY<innerHeight*.7)roll()},3200);
+
+if(matchMedia('(pointer:coarse)').matches)$$('input[type=range]').forEach(el=>el.addEventListener('click',e=>{ // iOS only moves a slider by its knob, so let a tap on the track count too
+  const r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;const h=22,lo=+el.min,hi=+el.max,f=clamp((e.clientX-r.left-h)/(r.width-2*h)),was=(+el.value-lo)/(hi-lo);
+  if(Math.abs(f-was)*(r.width-2*h)<=h)return;el.value=lo+f*(hi-lo);for(const n of['input','change'])el.dispatchEvent(new Event(n,{bubbles:true}))}));
 
 /* ---------- index of papers ---------- */
 $('#index').innerHTML=papers.map((p,i)=>`<li data-i="${i}"><span class="dot yr">${p.year}</span><a href="#${p.id}">${p.title.replace(/[^\s]+-[^\s]+/g,'<span class="nb">$&</span>')}<span class="small quiet">${p.venue.replace(/, \d{4}$/,'')}</span></a><span class="map" role="img" aria-label="${papers.map((q,j)=>j===i?'':q.short+' '+SIM[i][j].toFixed(2)).filter(Boolean).join(', ')}">${SIM[i].map((s,j)=>{const v=i===j?1:clamp(s/.2)*.72+.06;return`<i style="background:${css(v)};color:${(([r,g,b])=>r*.3+g*.59+b*.11>128)(ramp(v))?'#1c0636':'#fff6fb'}" title="${papers[j].short}">${i===j?'1':s.toFixed(2).slice(1)}</i>`}).join('')}</span></li>`).join('');
-$$('#index li').forEach(l=>{const on=()=>pickHue=papers[l.dataset.i].hue,off=()=>pickHue=null;l.addEventListener('pointerenter',on);l.addEventListener('pointerleave',off);l.addEventListener('focusin',on);l.addEventListener('focusout',off)});
+$$('#index li').forEach(l=>{const on=()=>pickHue=papers[l.dataset.i].hue,off=()=>pickHue=null;l.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')on()});l.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')off()});l.addEventListener('click',e=>{if(!e.target.closest('a'))pickHue=pickHue===papers[l.dataset.i].hue&&!matchMedia('(hover:hover)').matches?null:papers[l.dataset.i].hue});l.addEventListener('focusin',on);l.addEventListener('focusout',off)});
+addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&!(e.target.closest&&e.target.closest('#index li')))pickHue=null});
 
 /* ---------- words: resolve in random order, shaded by tf-idf weight in the summaries ---------- */
 function split(el,p){const r=uniform(seed+el.textContent.length),walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
@@ -750,7 +771,7 @@ cf.addEventListener('input',()=>{showCf();repaint('postpartum',paintRisk)});show
 
 /* ---------- contact: the cloud spells the last word ---------- */
 const form=$('#ask'),msg=$('#message');let wait=0,word='';
-msg.addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(()=>{const w=(msg.value.trim().split(/\s+/).pop()||'').slice(0,14);if(w===word)return;word=w;const s=SEC[LAST];ready(s);const x=w?textMix([w]):noiseBall();if(!ok)return;
+msg.addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(()=>{const w=(msg.value.trim().split(/\s+/).pop()||'').slice(0,14);if(w===word)return;word=w;const s=SEC[LAST];ready(s);const x=w?textMix([w]):noiseBall();if(!ok){s.now=x;return}
   const near=Math.abs(p-s.i)<.6||(jump&&jump.sec===s);const A=near&&T.A?freeze():null;upload(x);if(s.now.vbo&&s.now!==s.states[0])gl.deleteBuffer(s.now.vbo);s.now=x;if(A)jump={A,sec:s,t0:clock2,time:motion?.8:.3,kick:.3}},110)});
 form.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(form),v=k=>(d.get(k)||'').trim(),name=v('name'),email=v('email');
   location.href=`mailto:${form.dataset.email}?subject=${encodeURIComponent(v('subject')||'Message from '+name)}&body=${encodeURIComponent(v('message')+'\n\n— '+name+(email?' ('+email+')':''))}`});
@@ -758,6 +779,7 @@ $('#year').textContent=new Date().getFullYear();
 
 /* ---------- the cursor: a small neon hand that lights the dots around it ---------- */
 const HAND_SIZE=.5;                                             // 1 is about 110 pixels tall
+const TOUCH_LIFT=88;                                            // on phones and tablets the hand floats this many pixels above the finger, so the finger does not hide it
 const FIELD='textarea,input:not([type=range]):not([type=radio]),form .f label',LINK='a,button,label,summary,input[type=range],input[type=radio],#scrub';
 const neon=document.createElement('div'),ease=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r*dt));
 { const PINK='#ff2e93',CYAN='#2fe0ea',GOLD='#ffc233',DARK='#1b0638';
@@ -770,21 +792,30 @@ const neon=document.createElement('div'),ease=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r
   neon.innerHTML=`<svg width="1" height="1"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="point">${board(hand)}${board(cuff)}<g class="lit">${glass(hand,PINK)}${glass('M10 41V53M28 45V56M44.5 50V59',PINK,6)}</g><g class="lit2">${glass(cuff,CYAN)}${glass('M9 102.5H43',GOLD,4)}</g></g><g class="thumb">${board(thumb)}${board(cuff2)}<g class="lit">${glass(thumb,GOLD)}${glass('M-9 47.4H9M-9 60.2H9M-9 73H9',GOLD,6)}</g><g class="lit2">${glass(cuff2,CYAN)}</g></g></g></svg>`;
   document.body.append(neon);
 }
-const show=()=>root.classList.toggle('cur',mouse.seen&&!mouse.field),leave=()=>{mouse.seen=mouse.down=false;show()};
-addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(!mouse.seen){mouse.seen=true;mouse.px=e.clientX;mouse.flick=clock2}mouse.x=e.clientX;mouse.y=e.clientY;neon.style.transform=`translate3d(${mouse.x}px,${mouse.y}px,0)`;show()},{passive:true});
-addEventListener('pointerover',e=>{const t=e.target;if(e.pointerType==='touch'||!t.closest)return;mouse.field=!!t.closest(FIELD);mouse.link=!mouse.field&&!!t.closest(LINK);show()},{passive:true});
-addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return leave();mouse.down=true;mouse.hit=mouse.flick=clock2},{passive:true});
-addEventListener('pointerup',()=>mouse.down=false,{passive:true});addEventListener('pointercancel',leave,{passive:true});root.addEventListener('pointerleave',leave);
+const show=()=>root.classList.toggle('cur',mouse.seen&&!mouse.field),leave=()=>{mouse.seen=mouse.down=mouse.touch=false;neon.style.opacity='';show()};
+const aim=(x,y)=>{mouse.x=x;mouse.y=y;neon.style.transform=`translate3d(${x}px,${y}px,0)`};
+const finger=e=>e.pointerType==='touch'||(e.pointerType==='pen'&&mouse.touch); // handled by the touch events below, which keep coming while the page scrolls
+addEventListener('pointermove',e=>{if(finger(e))return;if(mouse.touch){leave();const t=e.target;mouse.field=!!(t.closest&&t.closest(FIELD));mouse.link=!mouse.field&&!!(t.closest&&t.closest(LINK))}if(!mouse.seen){mouse.seen=true;mouse.px=e.clientX;mouse.flick=clock2}aim(e.clientX,e.clientY);show()},{passive:true});
+addEventListener('pointerover',e=>{const t=e.target;if(finger(e)||!t.closest)return;mouse.field=!!t.closest(FIELD);mouse.link=!mouse.field&&!!t.closest(LINK);show()},{passive:true});
+addEventListener('pointerdown',e=>{if(finger(e))return;mouse.down=true;mouse.hit=mouse.flick=clock2},{passive:true});
+addEventListener('pointerup',e=>{if(!finger(e))mouse.down=false},{passive:true});addEventListener('pointercancel',e=>{if(!finger(e))leave()},{passive:true});root.addEventListener('pointerleave',e=>{if(!finger(e))leave()});
+const reach=q=>aim(q.clientX,Math.max(10,q.clientY-TOUCH_LIFT));
+addEventListener('touchstart',e=>{if(e.touches.length>1)return;const q=e.touches[0],t=e.target;reach(q);mouse.px=mouse.x;mouse.vx=0;mouse.seen=mouse.touch=mouse.down=true;mouse.off=null;mouse.field=!!(t.closest&&t.closest(FIELD));mouse.link=!mouse.field&&!!(t.closest&&t.closest(LINK));
+  mouse.hit=mouse.flick=clock2;mouse.hx=q.clientX;mouse.hy=q.clientY;neon.style.opacity='';show()},{passive:true});
+addEventListener('touchmove',e=>{if(mouse.touch&&mouse.off===null)reach(e.touches[0])},{passive:true});
+['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{if(mouse.touch&&!e.touches.length){mouse.down=false;mouse.off=clock2}},{passive:true}));
 const buzz=a=>a<0||a>.42||!motion?1:[.1,1,.2,1,.5,1][a/.42*6|0];   // a tube catching
 function moveHand(dt){ // once a frame, before the cloud is drawn
-  T.poke=[0,0,1,0];T.lamp=[0,0,1,0];if(!mouse.seen||mouse.field)return;
+  T.poke=[0,0,1,0];T.lamp=[0,0,1,0];let fade=1;
+  if(mouse.touch&&mouse.off!==null){fade=1-clamp((clock2-mouse.off-.6)/.4);if(fade<=0){leave();mouse.x=mouse.y=-1e4;return}if(!mouse.field)neon.style.opacity=fade} // it lingers after the finger lifts, then goes out
+  if(!mouse.seen||mouse.field)return;
   const pose=mouse.link?'thumb':'point';if(pose!==neon.dataset.pose){neon.dataset.pose=pose;mouse.flick=clock2}
   if(dt>0)mouse.vx=ease(mouse.vx,(mouse.x-mouse.px)/dt,16,dt);mouse.px=mouse.x;mouse.tilt=ease(mouse.tilt,motion?clamp(mouse.vx*.008,-10,10):0,8,dt);
   const a=clock2-mouse.flick,on=buzz(a),hum=motion?.95+.05*Math.sin(clock*47)*Math.sin(clock*3.1):1,hit=clock2-mouse.hit;mouse.glow=ease(mouse.glow,on,18,dt);
   neon.style.setProperty('--lit',.12+.88*on*hum);neon.style.setProperty('--lit2',.12+.88*buzz(a-.09));
   neon.firstChild.firstChild.setAttribute('transform',`rotate(${(pose==='point'?-27:4)+mouse.tilt}) scale(${HAND_SIZE*(mouse.down?.93:1)})`);
-  T.lamp=[mouse.x+20*HAND_SIZE,mouse.y+38*HAND_SIZE,84,.95*mouse.glow*hum];
-  if(motion&&hit<.5)T.poke=[mouse.x,mouse.y,34+190*hit,60*(1-hit/.5)**2];
+  T.lamp=[mouse.x+20*HAND_SIZE,mouse.y+38*HAND_SIZE,84,.95*mouse.glow*hum*fade];
+  if(motion&&hit<.5)T.poke=[mouse.touch?mouse.hx:mouse.x,mouse.touch?mouse.hy:mouse.y,34+190*hit,60*(1-hit/.5)**2];
 }
 
 /* ---------- start ---------- */
