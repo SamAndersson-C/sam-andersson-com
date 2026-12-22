@@ -1,921 +1,769 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-<title>Sam Andersson — Computational Statistician</title>
-<meta name="description" content="Sam Andersson — computational statistician and doctoral researcher working on probabilistic modelling and statistical machine learning for partially observed sequential data." />
-
-<!-- Fonts (Schibsted Grotesk) -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-<!-- Boxicons -->
-<link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sam Andersson PhD — Computational Statistician</title>
+<meta name="description" content="Sam Andersson PhD — computational statistician working on probabilistic modelling and statistical machine learning for partially observed sequential data.">
+<link rel="canonical" href="https://sam-andersson.com/">
+<meta name="theme-color" content="#08041a">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sam-andersson.com/">
+<meta property="og:title" content="Sam Andersson PhD — Computational Statistician">
+<meta property="og:description" content="Probabilistic models for partially observed, time-structured data.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308041a'/%3E%3Cg%3E%3Ccircle cx='8' cy='8' r='2.6' fill='%238f0da4'/%3E%3Ccircle cx='16' cy='8' r='2.6' fill='%23b12a90'/%3E%3Ccircle cx='24' cy='8' r='2.6' fill='%23cc4778'/%3E%3Ccircle cx='8' cy='16' r='2.6' fill='%23cc4778'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23f2844b'/%3E%3Ccircle cx='24' cy='24' r='2.6' fill='%23f0f921'/%3E%3Ccircle cx='16' cy='24' r='2.6' fill='%23fcce25'/%3E%3Ccircle cx='8' cy='24' r='2.6' fill='%23fca636'/%3E%3C/g%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Sam Andersson","url":"https://sam-andersson.com/","jobTitle":"Computational Statistician","honorificSuffix":"PhD","alumniOf":{"@type":"CollegeOrUniversity","name":"Karolinska Institutet"},"address":{"@type":"PostalAddress","addressLocality":"Stockholm","addressCountry":"SE"},"sameAs":["https://github.com/SamAndersson-C"]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@100,100..900&family=Schibsted+Grotesk:wght@400..900&family=STIX+Two+Text:ital@1&display=swap">
 <style>
-/* ============================================================
-   PALETTE — high-end Nordic (warm light, muted, restrained)
-   ============================================================ */
+/* One palette, taken from the "plasma" colour map: violet is noise, yellow is data. */
 :root{
-  --accent:#42596b;          /* muted slate-blue */
-  --accent-bright:#2f4150;
-  --bg:#f4f1ea;              /* warm chalk */
-  --bg-2:#ebe7dd;            /* warm stone (alt sections) */
-  --card:#faf8f3;            /* near-white card */
-  --ink:#201f1b;             /* warm near-black */
-  --ink-dim:#6f6b61;         /* warm taupe-grey */
-  --line:rgba(32,31,27,.12);
-  --line-strong:rgba(32,31,27,.2);
-  --panel:#15171c;           /* dark plate behind canvases */
-  --panel-ink:#e8e9ec;       /* light text on plates */
-  /* graph-paper wash — carried quietly across the whole page.
-     Tune: the .05 alpha (line strength) and the 26px size below.   */
-  --gridlines:
-    linear-gradient(rgba(32,31,27,.05) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(32,31,27,.05) 1px,transparent 1px);
+  color-scheme:dark;
+  --ground:#08041a; --raised:#120b30;
+  --ink:#f6f1ff; --ink-2:#bdb2e0; --line:rgba(189,178,224,.24);
+  --violet:#8f0da4; --rose:#cc4778; --coral:#f2844b; --gold:#fcce25; --data:#f0f921;
+  --bar:64px;
+  --side:max(clamp(20px,5vw,88px),(100vw - 1520px)/2);
 }
+*{box-sizing:border-box;min-width:0}
+html{background:var(--ground);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:400 17px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--rose);text-decoration-thickness:2px;text-underline-offset:.22em}
+a:hover{text-decoration-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:3px}
+p,h1,h2,h3,ol,ul,figure,fieldset{margin:0;padding:0;border:0}
+ol,ul{list-style:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dot{font-family:Doto,"Schibsted Grotesk",monospace;font-weight:900;font-variation-settings:"ROND" 100;font-variant-numeric:tabular-nums}
 
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth;overflow-x:hidden;-webkit-text-size-adjust:100%}
-body{
-  font-family:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
-  background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px;
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-  background-image:var(--gridlines);
-  background-size:26px 26px;
-}
-a{color:var(--accent);text-decoration:none;transition:color .2s}
-a:hover{color:var(--accent-bright)}
-img{max-width:100%}
-h1,h2,h3,h4{font-family:"Schibsted Grotesk",sans-serif;color:var(--ink);line-height:1.12;font-weight:500;letter-spacing:-.015em}
+#cloud,#over{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none}
+#cloud{z-index:0}#over{z-index:1}
+header,main,footer{position:relative;z-index:2}
 
-/* ---------- Sidebar ---------- */
-#header{
-  position:fixed;top:0;left:0;bottom:0;width:300px;background:var(--bg-2);
-  overflow-y:auto;z-index:997;transition:left .35s ease;border-right:1px solid var(--line);
-  background-image:var(--gridlines);
-  background-size:26px 26px;
-}
-.profile{padding:46px 26px 30px;text-align:center;border-bottom:1px solid var(--line)}
-.avatar{
-  width:100px;height:100px;border-radius:50%;background:#dcd6cb;
-  border:1px solid var(--line-strong);
-}
-.profile h1{margin-top:18px;font-size:25px;font-weight:600}
-.profile h1 a{color:var(--ink)}
-.profile h1 a:hover{color:var(--ink)}
-.role-tag{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink-dim);margin-top:11px;font-weight:500}
+/* ---------- top line ---------- */
+header{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:4px clamp(16px,2.4vw,34px);padding:18px var(--side);z-index:3}
+header a{text-decoration:none;padding:10px 0;color:var(--ink-2)}
+header a:hover{color:var(--ink)}
+header .out{margin-left:auto}
 
-.social-links{display:flex;justify-content:center;gap:10px;margin-top:22px}
-.social-links a{
-  width:40px;height:40px;border-radius:50%;background:transparent;border:1px solid var(--line-strong);
-  color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:17px;transition:.25s
+/* ---------- sections ---------- */
+.sec{min-height:100vh;min-height:100svh;padding:96px var(--side) calc(var(--bar) + 56px);display:grid;align-content:center;align-items:center;row-gap:28px}
+.stage{height:46svh;min-height:260px}
+.sec h2{font:900 clamp(44px,6.6vw,104px)/.95 Doto,"Schibsted Grotesk",monospace;font-variation-settings:"ROND" 100;letter-spacing:-.02em;text-wrap:balance}
+.sec h3{font-weight:650;font-size:clamp(27px,2.7vw,42px);line-height:1.14;letter-spacing:-.012em;text-wrap:balance}
+.quiet{color:var(--ink-2)}
+.small{font-size:15px;line-height:1.5}
+@media(min-width:960px){
+  .sec.split{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(40px,6vw,120px)}
+  .sec.split .stage{height:min(68svh,660px)}
 }
-.social-links a:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media(max-width:959px){.sec.split .fig{order:-1}}
 
-#navbar{padding:20px 0 30px}
-#navbar ul{list-style:none}
-.nav-link{
-  display:flex;align-items:center;gap:13px;padding:12px 26px;color:var(--ink-dim);
-  font-size:12px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;
-  border-left:2px solid transparent;transition:.2s
-}
-.nav-link i{font-size:18px;transition:.2s}
-.nav-link:hover,.nav-link.active{color:var(--ink);border-left-color:var(--accent);background:rgba(32,31,27,.03)}
-.nav-link:hover i,.nav-link.active i{color:var(--accent)}
+@media(max-height:760px) and (min-width:960px){.sec{padding-top:60px;padding-bottom:calc(var(--bar) + 30px)}}
+@media(max-width:959px){.paper .stage{height:44svh}}
 
-.nav-toggle{
-  display:none;position:fixed;top:14px;right:14px;z-index:999;width:46px;height:46px;border:1px solid var(--ink);
-  border-radius:8px;cursor:pointer;background:var(--bg);color:var(--ink);font-size:24px;align-items:center;justify-content:center
-}
+/* words resolve in random order, like a masked model filling in a sentence */
+.js .w{opacity:.18;transition:opacity .45s linear;transition-delay:calc(var(--r)*.8s)}
+.js .on .w{opacity:1}
+.w{border-radius:.22em;padding:.06em .12em;margin:0 -.12em}
+@media print{.js .w{opacity:1}}
 
-/* ---------- Main ---------- */
-#main{margin-left:300px;transition:margin .35s ease}
+/* ---------- home ---------- */
+#home{align-content:stretch;grid-template-rows:minmax(240px,1fr) auto;padding-top:84px;padding-bottom:calc(var(--bar) + 34px)}
+#home .stage{height:auto;min-height:240px;position:relative;align-self:stretch}
+#home h1{position:absolute;inset:0;display:flex;align-items:center;font-weight:800;font-size:clamp(56px,13.6vw,216px);line-height:.92;letter-spacing:-.03em}
+#home h1 small{font-size:.5em;letter-spacing:-.01em}
+@media(min-width:960px){#home .stage{margin-right:calc(24px - var(--side))}}
+.gl #home h1{color:transparent}
+.gl #home h1::selection,.gl #home h1 ::selection{color:transparent}
+.lower{display:grid;gap:26px clamp(40px,7vw,130px);align-items:end}
+@media(min-width:960px){.lower{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}}
+.role{font-size:clamp(25px,3vw,44px);line-height:1.15;font-weight:500;letter-spacing:-.015em}
+.role b{font-weight:700;background:linear-gradient(90deg,#cc4778,#f2844b 45%,#fcce25);-webkit-background-clip:text;background-clip:text;color:transparent}
+#odds{display:grid;gap:3px;margin-top:18px;max-width:560px}
+#odds li{position:relative;display:flex;justify-content:space-between;align-items:center;padding:4px 10px;isolation:isolate}
+#odds li::before{content:"";position:absolute;inset:0;z-index:-1;transform-origin:0 50%;transform:scaleX(var(--p,.25));transition:transform .5s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,#41049d,#8f0da4)}
+#odds li.hit::before{background:linear-gradient(90deg,#b12a90,#f2844b)}
+#odds b{font-weight:700;font-variant-numeric:tabular-nums}
+.knob{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-height:44px}
+.knob label,.knob legend{flex:none}
+.knob output{font-size:29px;line-height:1;min-width:2.5em}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1 1 150px;max-width:300px;height:44px;margin:0;background:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#41049d,#b12a90,#f2844b,#fcce25)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#41049d,#b12a90,#f2844b,#fcce25)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink);border:6px solid var(--ground);box-shadow:0 0 0 2px var(--ink)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--ink);border:6px solid var(--ground);box-shadow:0 0 0 2px var(--ink)}
+.eq{font:italic 400 clamp(18px,1.7vw,25px)/1.4 "STIX Two Text","Cambria Math",Georgia,serif;margin-top:14px}
+.eq i{font-style:italic}.eq sub{font-size:.68em;line-height:0}.eq u{text-decoration:none;border-top:1.5px solid;padding:.06em .1em 0}
+.eq .up{font-style:normal}
 
-/* ---------- Hero ---------- */
-#hero{
-  width:100%;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
-  padding:0 72px;position:relative;overflow:hidden;
-}
-.hero-inner{position:relative;z-index:2;max-width:1000px}
-.hero-kicker{
-  font-size:12px;letter-spacing:3.5px;text-transform:uppercase;
-  color:var(--accent);margin-bottom:26px;display:flex;align-items:center;gap:14px;font-weight:600
-}
-.hero-kicker::before{content:"";width:42px;height:1px;background:var(--accent)}
-#hero h2{
-  color:var(--ink);font-size:clamp(46px,8vw,100px);font-weight:500;letter-spacing:-.03em;line-height:1;
-}
-#hero p{
-  color:var(--ink-dim);font-size:clamp(18px,2.3vw,26px);margin-top:24px;font-weight:400
-}
-#hero p .typed{color:var(--accent);font-weight:600}
-#hero .cursor{color:var(--accent);font-weight:300;animation:blink 1s step-end infinite}
-@keyframes blink{50%{opacity:0}}
+/* ---------- about ---------- */
+#about .tags{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:26px}
+#about .tags li{padding:5px 11px;border-radius:4px;background:var(--c)}
+#about h3{font-size:clamp(31px,3.7vw,58px);line-height:1.06}
+#about h2+*{margin-top:22px}
+#about .body{margin-top:22px;max-width:60ch}
 
-/* ---------- Sections ---------- */
-.section{padding:104px 0;border-top:1px solid var(--line)}
-.section.light{background:var(--bg-2);background-image:var(--gridlines);background-size:26px 26px}
-.container{max-width:1080px;margin:0 auto;padding:0 44px}
-.section-title{margin-bottom:54px}
-.section-title h2{
-  font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:3px;
-  color:var(--accent);display:flex;align-items:center;gap:14px;margin-bottom:18px
-}
-.section-title h2::after{content:"";width:46px;height:1px;background:var(--accent)}
-.section-title p{font-size:clamp(30px,4.5vw,46px);font-weight:500;color:var(--ink);line-height:1.06;letter-spacing:-.02em}
+/* ---------- index of papers ---------- */
+@media(min-width:960px){#research{grid-template-columns:minmax(0,8fr) minmax(0,5fr);column-gap:clamp(30px,4vw,80px)}#research h2{grid-column:1/-1}#research .stage{height:min(58svh,560px)}}
+#research h2{font-size:clamp(42px,5.6vw,92px)}
+#index li{display:grid;grid-template-columns:66px minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+#index li:last-child{border-bottom:1px solid var(--line)}
+#index a{text-decoration:none;font-weight:600;line-height:1.28;display:block}
+#index a:hover{text-decoration:underline}
+#index a .small{display:block;font-weight:400;margin-top:3px}
+#index .yr{font-size:27px;line-height:1;color:var(--ink-2)}
+.map{display:grid;grid-template-columns:repeat(5,42px);gap:3px}
+.map i{font-style:normal;height:38px;display:grid;place-items:center;font-size:13px;border-radius:3px}
+@media(max-width:959px){#index li{grid-template-columns:66px minmax(0,1fr);align-items:start}.map{grid-column:2;margin-top:10px;grid-template-columns:repeat(5,minmax(0,1fr))}.map i{height:28px}}
 
-/* About */
-.about-grid{display:grid;grid-template-columns:320px 1fr;gap:56px;align-items:center}
-.about-visual{
-  position:relative;width:100%;aspect-ratio:1/1;border-radius:8px;overflow:hidden;
-  background:radial-gradient(120% 120% at 30% 20%, #1c1f27 0%, #0f1116 70%);
-  border:1px solid var(--line-strong);box-shadow:0 16px 44px rgba(32,31,27,.13);
-}
-.about-visual canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.about-figure{display:flex;flex-direction:column;gap:12px}
-.attractor-note{font-size:11px;line-height:1.5;letter-spacing:.2px;color:var(--ink-dim)}
-.about h3{font-size:clamp(20px,2.4vw,27px);margin-bottom:16px;font-weight:500;line-height:1.3}
-.about p{color:var(--ink-dim);font-size:15px;line-height:1.78}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
-.tag{
-  font-size:11px;text-transform:uppercase;letter-spacing:.8px;font-weight:500;
-  background:transparent;color:var(--ink-dim);padding:6px 14px;border:1px solid var(--line-strong);border-radius:50px
-}
+/* ---------- paper panels ---------- */
+.paper .venue{margin-bottom:12px}
+.paper h3.long{font-size:clamp(23px,2.05vw,32px);line-height:1.2}
+.nb{white-space:nowrap}
+.paper .venue b{font-weight:600;color:var(--ground);background:var(--s,var(--gold));padding:2px 8px;border-radius:3px;margin-right:10px}
+.paper .sum{margin-top:18px;max-width:62ch}
+.paper .go{display:inline-block;margin-top:22px;font-weight:650;font-size:18px;padding:8px 0}
+.paper .stage{height:min(54svh,600px)}
+@media(min-width:960px){.sec.paper .stage{height:min(56svh,600px)}}
+.tool{margin-top:10px}
+.tool .say{min-height:3em}
+.paper figcaption{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);max-width:66ch}
+.tool .say{margin-top:8px}
+.tool .say b{color:var(--ink);font-weight:650}
+.seg{display:flex;flex-wrap:wrap;gap:0}
+.seg label{position:relative;padding:9px 16px;min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--line);margin-right:-1px;cursor:pointer}
+.seg label:first-of-type{border-radius:6px 0 0 6px}.seg label:last-of-type{border-radius:0 6px 6px 0}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(:checked){background:linear-gradient(90deg,#b12a90,#e16462);border-color:transparent;font-weight:650}
+.seg label:has(:focus-visible){outline:2px solid var(--gold);outline-offset:3px}
 
-/* Research */
-.filters{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;margin-bottom:44px;list-style:none}
-.filters li{
-  cursor:pointer;padding:8px 16px;border-radius:50px;font-size:11px;font-weight:600;
-  letter-spacing:1px;text-transform:uppercase;color:var(--ink-dim);background:transparent;border:1px solid var(--line-strong);transition:.25s
-}
-.filters li:hover{border-color:var(--ink);color:var(--ink)}
-.filters li.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media(max-width:480px){.seg{flex-wrap:nowrap}.seg label{padding:9px 11px}.knob{gap:6px 12px}.knob input{flex-basis:96px}}
 
-.portfolio-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
-.card{
-  position:relative;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;
-  background:var(--card);border:1px solid var(--line);cursor:pointer;
-  transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease;
-}
-.card:hover{transform:translateY(-4px);border-color:var(--line-strong);box-shadow:0 18px 42px rgba(32,31,27,.14)}
-.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* ---------- contact ---------- */
+#contact .stage{height:36svh;min-height:220px}
+@media(min-width:960px){#contact{grid-template-columns:minmax(0,4fr) minmax(0,7fr);column-gap:clamp(40px,6vw,120px);align-items:start}#contact .fig{grid-column:1/-1}}
+#contact h2{font-size:clamp(40px,5vw,76px)}
+#contact .rows{margin-top:24px;display:grid;gap:12px}
+#contact .rows a{font-weight:600;font-size:clamp(18px,1.6vw,22px);overflow-wrap:anywhere}
+form{background:var(--raised);border:1.5px solid transparent;border-radius:26px;padding:10px;
+  background:linear-gradient(var(--raised),var(--raised)) padding-box,linear-gradient(100deg,#8f0da4,#cc4778 40%,#f2844b 70%,#fcce25) border-box}
+form textarea{display:block;width:100%;min-height:128px;resize:vertical;background:none;border:0;padding:14px 16px;font-size:clamp(20px,1.8vw,26px);line-height:1.35}
+form textarea:focus,form .f input:focus{outline:none}
+form ::placeholder{color:#8f83b8;opacity:1}
+form .f{display:grid;gap:8px}
+@media(min-width:620px){form .f{grid-template-columns:1fr 1fr 1fr}}
+form .f label{display:block;background:rgba(189,178,224,.1);border-radius:14px;padding:8px 14px 6px;font-size:14px;color:var(--ink-2)}
+form .f label:focus-within{box-shadow:0 0 0 2px var(--gold)}
+form .f input{display:block;width:100%;border:0;background:none;padding:2px 0;font-size:17px;color:var(--ink);height:30px}
+form .end{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:10px 6px 2px 14px}
+form button{border:0;border-radius:999px;min-height:48px;padding:0 24px;font-weight:700;color:#1a0833;background:linear-gradient(90deg,#f2844b,#fcce25)}
+form button:hover{background:linear-gradient(90deg,#fca636,#f0f921)}
 
-.pub-head{
-  position:relative;height:122px;overflow:hidden;padding:16px 20px;
-  display:flex;align-items:flex-start;justify-content:space-between;background:var(--panel);
-}
-.pub-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:.92;transition:opacity .3s ease}
-.card:hover .pub-canvas{opacity:1}
-.chip{
-  position:relative;z-index:2;font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;
-  padding:5px 11px;border-radius:50px;color:var(--panel-ink);background:rgba(8,10,14,.5);border:1px solid rgba(255,255,255,.18);
-  display:inline-flex;align-items:center;gap:7px
-}
-.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--panel-ink)}
-.chip-pub::before{background:#7fb18a}
-.chip-pre::before{background:#cdab6a}
-.chip-prep::before{background:#9499a3}
-.pub-index{
-  position:relative;z-index:2;font-weight:600;font-size:40px;line-height:.8;color:rgba(232,233,236,.82);letter-spacing:-.02em
-}
-.pub-body{display:flex;flex-direction:column;flex:1;padding:22px 22px 24px}
-.pub-venue{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:11px;font-weight:600}
-.pub-title{font-size:18.5px;line-height:1.3;color:var(--ink);margin:0;font-weight:600;letter-spacing:-.01em}
-.pub-abstract-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
-.card.open .pub-abstract-wrap{grid-template-rows:1fr}
-.pub-abstract{overflow:hidden;margin:0;padding-top:14px;color:var(--ink-dim);font-size:14px;line-height:1.72;opacity:0;transition:opacity .3s ease}
-.card.open .pub-abstract{opacity:1;transition-delay:.1s}
-.pub-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
-.pub-link{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--accent)}
-.pub-link i{font-size:17px;transition:transform .25s ease}
-.pub-link:hover i{transform:translateX(4px)}
-.pub-soon{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-dim);font-weight:500}
-.pub-toggle{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:10.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--ink-dim);transition:color .25s ease}
-.card:hover .pub-toggle,.card.open .pub-toggle{color:var(--accent)}
-.pub-toggle i{font-size:16px;transition:transform .35s ease}
-.card.open .pub-toggle i{transform:rotate(180deg)}
+/* ---------- footer ---------- */
+footer{padding:10px var(--side) calc(var(--bar) + 26px);display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-between}
 
-/* Contact */
-#contact{
-  position:relative;overflow:hidden;padding:108px 0;border-top:1px solid var(--line);
-}
-#contact .container{position:relative;z-index:1}
-#contact .section-title h2{color:var(--accent)}
-#contact .section-title p{color:var(--ink)}
-
-.contact-grid{display:grid;grid-template-columns:0.92fr 1.08fr;gap:60px;align-items:start}
-.contact-intro{color:var(--ink-dim);font-size:15px;line-height:1.85;margin-bottom:30px;max-width:42ch}
-.contact-rows{list-style:none}
-.contact-rows li{padding:18px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
-.contact-rows li:last-child{border-bottom:1px solid var(--line)}
-.contact-rows .lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);font-weight:600}
-.contact-rows .val{font-size:22px;font-weight:500;color:var(--ink);width:fit-content;letter-spacing:-.01em}
-.contact-rows a.val{transition:color .25s ease}
-.contact-rows a.val:hover{color:var(--accent)}
-
-#contactForm .row{display:grid;grid-template-columns:1fr 1fr;gap:30px}
-.field{margin-bottom:26px}
-.field label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);margin-bottom:10px;font-weight:600}
-.field input,.field textarea{
-  width:100%;background:transparent;border:0;border-bottom:1px solid var(--line-strong);
-  color:var(--ink);font-family:inherit;font-size:15px;padding:9px 2px;transition:border-color .3s ease;resize:vertical
-}
-.field input::placeholder,.field textarea::placeholder{color:#aaa49a}
-.field input:focus,.field textarea:focus{outline:none;border-bottom-color:var(--accent)}
-.contact-btn{
-  margin-top:6px;background:transparent;color:var(--ink);border:1px solid var(--ink);
-  padding:14px 32px;border-radius:6px;cursor:pointer;font-family:inherit;font-weight:600;
-  font-size:12px;letter-spacing:1.5px;text-transform:uppercase;display:inline-flex;align-items:center;gap:10px;transition:.25s
-}
-.contact-btn i{font-size:18px;transition:transform .25s ease}
-.contact-btn:hover{background:var(--ink);color:var(--bg)}
-.contact-btn:hover i{transform:translateX(4px)}
-.form-note{font-size:11px;color:var(--ink-dim);margin-top:16px;letter-spacing:.4px}
-
-/* Footer */
-footer{background:var(--bg-2);color:var(--ink);padding:40px 0;text-align:center;border-top:1px solid var(--line);background-image:var(--gridlines);background-size:26px 26px}
-footer .container{display:flex;flex-direction:column;align-items:center;gap:16px}
-footer .social-links{justify-content:center}
-footer .social-links a{background:transparent}
-footer small{color:var(--ink-dim);font-size:11px;letter-spacing:.5px;text-transform:uppercase}
-
-/* Back to top */
-#top-btn{
-  position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:8px;
-  background:var(--ink);color:var(--bg);border:0;cursor:pointer;font-size:22px;
-  display:none;align-items:center;justify-content:center;z-index:996;box-shadow:0 8px 22px rgba(32,31,27,.22)
-}
-
-/* Scroll-reveal */
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
-.reveal.in{opacity:1;transform:none}
-
-/* Responsive */
-@media (max-width:1199px){
-  #header{left:-300px}
-  body.nav-open #header{left:0}
-  #main{margin-left:0}
-  .nav-toggle{display:flex}
-  #hero{padding:0 36px}
-}
-@media (max-width:820px){
-  .about-grid,.contact-grid,.portfolio-grid{grid-template-columns:1fr}
-  #contactForm .row{grid-template-columns:1fr;gap:0}
-  .about-figure{width:100%;max-width:340px;margin:0 auto}
-  .container{padding:0 30px}
-  .section{padding:84px 0}
-  #contact{padding:84px 0}
-  .section-title{margin-bottom:40px}
-}
-@media (max-width:540px){
-  #hero{padding:0 24px}
-  #hero h2{font-size:clamp(40px,12vw,64px)}
-  .container{padding:0 22px}
-  .section{padding:64px 0}
-  #contact{padding:64px 0}
-  .section-title p{font-size:28px}
-  .portfolio-grid{gap:16px}
-}
+/* ---------- transport bar: the page as a timeline ---------- */
+#bar{position:fixed;inset:auto 0 0;z-index:5;height:var(--bar);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(12px,2vw,30px);align-items:center;padding:0 14px;background:rgba(12,6,36,.985);border-top:1px solid var(--line)}
+#bar .btns{display:flex;gap:4px;align-items:center}
+#bar button{border:0;background:none;min-width:44px;height:44px;padding:0 8px;display:inline-flex;align-items:center;gap:9px;border-radius:6px;white-space:nowrap}
+#bar button:hover{background:rgba(189,178,224,.13)}
+#bar svg.ic{width:20px;height:20px;fill:currentColor;flex:none}
+#bar .dot{font-size:27px;line-height:1}
+#scrub{position:relative;height:100%;touch-action:none;cursor:ew-resize}
+#scrub svg{position:absolute;left:0;top:8px;width:100%;height:24px;overflow:visible}
+#scrub ol{position:absolute;left:0;right:0;bottom:4px;height:26px}
+#scrub li{position:absolute;transform:translateX(-50%)}
+#scrub li:first-child{transform:none}#scrub li:last-child{transform:translateX(-100%)}
+#scrub a{display:block;font-size:13.5px;line-height:18px;padding:3px 2px;text-decoration:none;color:var(--ink-2);white-space:nowrap}
+#scrub a:hover,#scrub a[aria-current]{color:var(--ink)}
+#scrub a[aria-current]{font-weight:700}
+#read{display:flex;gap:18px;align-items:center;white-space:nowrap;font-size:14px;color:var(--ink-2)}
+#read span{display:flex;align-items:center;gap:8px}
+#read .dot{color:var(--ink);min-width:2.35em}
+@media(max-width:1400px){#scrub li a:not([aria-current]){display:none}#scrub li,#scrub li:first-child,#scrub li:last-child{left:0!important;transform:none}}
+@media(max-width:1000px){#read .tv{display:none}}
+@media(max-width:620px){#resample .lab{display:none}#read{display:none}:root{--bar:58px}}
 </style>
 </head>
-
 <body>
+<canvas id="cloud" aria-hidden="true"></canvas>
+<canvas id="over" aria-hidden="true"></canvas>
 
-<button class="nav-toggle" id="navToggle" aria-label="Menu"><i class='bx bx-menu'></i></button>
-
-<!-- ============================ SIDEBAR ============================ -->
-<header id="header">
-  <div class="profile">
-    <!-- Animated mixture-density mark. To use a photo instead, replace this <canvas> with <img class="avatar" src="sam.jpg" alt="Sam Andersson"> -->
-    <canvas class="avatar" id="avatarCanvas" role="img" aria-label="Animated mixture-density mark"
-            style="display:block;margin:0 auto;background:#0f1116"></canvas>
-
-    <h1><a href="#hero">Sam Andersson</a></h1>
-    <p class="role-tag">Computational Statistician</p>
-
-    <!-- Add Google Scholar / ORCID / LinkedIn here if you have public profiles. -->
-    <div class="social-links">
-      <a href="mailto:sam86andersson@gmail.com" aria-label="Email"><i class='bx bx-envelope'></i></a>
-      <a href="https://github.com/SamAndersson-C" target="_blank" rel="noopener" aria-label="GitHub"><i class='bx bxl-github'></i></a>
-    </div>
-  </div>
-
-  <nav id="navbar">
-    <ul>
-      <li><a href="#hero"      class="nav-link active"><i class='bx bx-home-alt-2'></i> Home</a></li>
-      <li><a href="#about"     class="nav-link"><i class='bx bx-user'></i> About</a></li>
-      <li><a href="#portfolio" class="nav-link"><i class='bx bx-book-content'></i> Research</a></li>
-      <li><a href="#contact"   class="nav-link"><i class='bx bx-envelope'></i> Contact</a></li>
-    </ul>
-  </nav>
+<header>
+  <a href="#about">About</a>
+  <a href="#research">Research</a>
+  <a href="#contact">Contact</a>
+  <a class="out" href="mailto:sam86andersson@gmail.com">Email</a>
+  <a href="https://github.com/SamAndersson-C" target="_blank" rel="noopener">GitHub</a>
 </header>
 
-<!-- ============================ MAIN ============================ -->
-<main id="main">
-
-  <!-- ---------- HERO ---------- -->
-  <section id="hero">
-    <div class="hero-inner">
-      <h2>Sam Andersson</h2>
-      <p>I'm a <span class="typed" data-typed-items="Computational Statistician, Probabilistic Modeller, Doctoral Researcher, Data Scientist"></span><span class="cursor">|</span></p>
+<main>
+<!-- ==================== HOME ==================== -->
+<section class="sec" id="home">
+  <div class="stage"><h1><span>Sam<br>Andersson <small>PhD</small></span></h1></div>
+  <div class="lower">
+    <div>
+      <p class="role">I'm a <span class="vh">computational statistician, probabilistic modeller, doctor of philosophy and data scientist.</span><b id="role" aria-hidden="true">computational statistician</b></p>
+      <ol id="odds" class="small" aria-label="Chance of each role being drawn next"></ol>
+      <div class="knob small"><label for="temp">Temperature</label><input id="temp" type="range" min="0.15" max="3" step="0.05" value="0.8"><output class="dot" for="temp" id="tempv">0.80</output></div>
     </div>
-  </section>
-
-  <!-- ---------- ABOUT ---------- -->
-  <section id="about" class="section">
-    <div class="container reveal">
-      <div class="section-title"><h2>About</h2><p>Get to know me</p></div>
-      <div class="about-grid">
-        <figure class="about-figure">
-          <div class="about-visual">
-            <canvas id="attractor"></canvas>
-          </div>
-          <figcaption class="attractor-note">Svensson attractor</figcaption>
-        </figure>
-        <div class="about">
-          <h3>Probabilistic models for partially observed, time-structured data.</h3>
-          <p>I'm a computational statistician and doctoral researcher at Karolinska Institutet. I build probabilistic and statistical machine-learning methods — latent-state and semi-Markov models, Bayesian inference, simulation, and uncertainty-aware prediction — for large, noisy, individual-level longitudinal data.</p>
-          <div class="tags">
-            <span class="tag">Bayesian inference</span>
-            <span class="tag">Stochastic processes</span>
-            <span class="tag">HMM / HSMM</span>
-            <span class="tag">Uncertainty quantification</span>
-          </div>
-        </div>
-      </div>
+    <div class="quiet">
+      <p>This page is one cloud of <span class="n">96,000</span> samples, and scrolling is time. Each section is the distribution it moves to next.</p>
+      <p class="eq" aria-label="x t equals one minus t times x zero, plus t times x one, plus sigma times the square root of two t times one minus t, times z">x<sub>t</sub> <span class="up">= (1 −</span> t<span class="up">)</span> x<sub class="up">0</sub> <span class="up">+</span> t x<sub class="up">1</sub> <span class="up">+</span> σ<span class="up">√</span><u><span class="up">2</span>t<span class="up">(1 −</span> t<span class="up">)</span></u> z</p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ---------- RESEARCH / PUBLICATIONS ---------- -->
-  <section id="portfolio" class="section light">
-    <div class="container reveal">
-      <div class="section-title"><h2>Research</h2><p>Selected publications</p></div>
+<!-- ==================== ABOUT ==================== -->
+<section class="sec split" id="about">
+  <figure class="fig"><div class="stage"></div><figcaption class="small quiet">Svensson attractor, with the previous x as depth</figcaption></figure>
+  <div>
+    <h2 class="vh">About</h2>
+    <h3 data-words>Probabilistic models for partially observed, time-structured data.</h3>
+    <p class="body quiet" data-words>I'm a computational statistician with a PhD from Karolinska Institutet. I build probabilistic and statistical machine-learning methods — latent-state and semi-Markov models, Bayesian inference, simulation, and uncertainty-aware prediction — for large, noisy, individual-level longitudinal data.</p>
+    <ul class="tags">
+      <li style="--c:#6a00a8">Bayesian inference</li><li style="--c:#8f0da4">Stochastic processes</li><li style="--c:#a62098">HMM / HSMM</li><li style="--c:#b83a6b">Uncertainty quantification</li>
+    </ul>
+  </div>
+</section>
 
-      <ul class="filters">
-        <li class="active" data-filter="all">All</li>
-        <li data-filter="published">Published</li>
-        <li data-filter="preprint">Preprint</li>
-        <li data-filter="inprep">In preparation</li>
-      </ul>
+<!-- ==================== RESEARCH ==================== -->
+<section class="sec split" id="research">
+  <h2>Selected publications</h2>
+  <div>
+    <ol id="index"></ol>
+    <p class="small quiet" style="margin-top:14px;max-width:74ch">Cells show how much vocabulary two summaries share (tf-idf cosine), worked out as the page loads. The cloud places the five papers from the same numbers. Below, shading marks the words that set each summary apart.</p>
+  </div>
+  <figure class="fig"><div class="stage"></div></figure>
+</section>
 
-      <div class="portfolio-grid">
-        <div class="card" data-cat="published" role="button" tabindex="0" aria-expanded="false">
-          <div class="pub-head">
-            <canvas class="pub-canvas" aria-hidden="true"></canvas>
-            <span class="chip chip-pub">Published</span>
-            <span class="pub-index">01</span>
-          </div>
-          <div class="pub-body">
-            <span class="pub-venue">Journal of Behavioral Addictions · 14(1):490–500 · 2025</span>
-            <h4 class="pub-title">Insights into the temporal dynamics of identifying problem gambling on an online casino</h4>
-            <div class="pub-abstract-wrap"><p class="pub-abstract">A machine-learning study of 4.5 years of individual online-casino account data, examining how early and how reliably problem gambling can be flagged — using leakage-controlled, temporally held-out validation and 30/60/90-day truncation analysis.</p></div>
-            <div class="pub-foot">
-              <a class="pub-link" href="https://doi.org/10.1556/2006.2025.00013" target="_blank" rel="noopener">View paper <i class='bx bx-right-arrow-alt'></i></a>
-              <span class="pub-toggle">Summary <i class='bx bx-chevron-down'></i></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" data-cat="preprint" role="button" tabindex="0" aria-expanded="false">
-          <div class="pub-head">
-            <canvas class="pub-canvas" aria-hidden="true"></canvas>
-            <span class="chip chip-pre">Preprint</span>
-            <span class="pub-index">05</span>
-          </div>
-          <div class="pub-body">
-            <span class="pub-venue">arXiv · stat.ML · 2026</span>
-            <h4 class="pub-title">Finite-Probe Total-Variation Certificates for Finite-Basis Drifting Models</h4>
-            <div class="pub-abstract-wrap"><p class="pub-abstract"> Develops a held-out total-variation certificate for finite-basis drifting models by expressing finitely sampled numerator drift as vec(V<sub>X</sub>)&nbsp;=&nbsp;M&thinsp;c. The certificate propagates field-estimation error, operator-calibration error, representation residuals, and probe conditioning, and abstains when the observability margin is nonpositive. The analysis also identifies rank and symmetry degeneracies and proves large-bandwidth collapse toward mean matching.</p></div>
-            <div class="pub-foot">
-              <a class="pub-link" href="https://arxiv.org/abs/2608.01547" target="_blank" rel="noopener">View preprint <i class='bx bx-right-arrow-alt'></i></a>
-              <span class="pub-toggle">Summary <i class='bx bx-chevron-down'></i></span>
-            </div>
-          </div>
-        </div>
-        <div class="card" data-cat="published" role="button" tabindex="0" aria-expanded="false">
-          <div class="pub-head">
-            <canvas class="pub-canvas" aria-hidden="true"></canvas>
-            <span class="chip chip-pub">Published</span>
-            <span class="pub-index">02</span>
-          </div>
-          <div class="pub-body">
-            <span class="pub-venue">EPJ Data Science · 15:77 · 2026</span>
-            <h4 class="pub-title">Heavy-tail-aware representation learning and dynamic Bayesian state modelling to derive an operational proxy definition of problem gambling risk from routine online gambling data</h4>
-            <div class="pub-abstract-wrap"><p class="pub-abstract">Combines heavy-tail-aware window representations, teacher–student CVAE embeddings, backlog-aware label inference, and Gaussian hidden Markov models to derive a three-level operational risk proxy from routine online gambling telemetry under sparse, selectively observed manual labels. Evaluation uses leakage-controlled holdouts and capacity-constrained alerting across transactions, bets, sessions, and payments.</p></div>
-            <div class="pub-foot">
-              <a class="pub-link" href="https://doi.org/10.1140/epjds/s13688-026-00698-3" target="_blank" rel="noopener">View paper <i class='bx bx-right-arrow-alt'></i></a>
-              <span class="pub-toggle">Summary <i class='bx bx-chevron-down'></i></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" data-cat="preprint" role="button" tabindex="0" aria-expanded="false">
-          <div class="pub-head">
-            <canvas class="pub-canvas" aria-hidden="true"></canvas>
-            <span class="chip chip-pre">Preprint</span>
-            <span class="pub-index">03</span>
-          </div>
-          <div class="pub-body">
-            <span class="pub-venue">arXiv · stat.AP · 2026</span>
-            <h4 class="pub-title">Two-resolution state modelling of intermittent online gambling activity during Sweden's temporary deposit-cap period</h4>
-            <div class="pub-abstract-wrap"><p class="pub-abstract">Pairs a calendar-time representation of 14.2 million player-days with a Bayesian mixed-emission hidden semi-Markov model of active gambling bouts. The model separates latent regimes that can share similar turnover while differing in playing time, approved deposits, and session counts, and uses Sweden's temporary deposit-cap period as a descriptive application rather than a causal policy-effect estimate.</p></div>
-            <div class="pub-foot">
-              <a class="pub-link" href="https://arxiv.org/abs/2609.07794" target="_blank" rel="noopener">View preprint <i class='bx bx-right-arrow-alt'></i></a>
-              <span class="pub-toggle">Summary <i class='bx bx-chevron-down'></i></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" data-cat="published" role="button" tabindex="0" aria-expanded="false">
-          <div class="pub-head">
-            <canvas class="pub-canvas" aria-hidden="true"></canvas>
-            <span class="chip chip-pub">Published</span>
-            <span class="pub-index">04</span>
-          </div>
-          <div class="pub-body">
-            <span class="pub-venue">Scientific Reports · 11:7877 · 2021</span>
-            <h4 class="pub-title">Predicting women with depressive symptoms postpartum with machine-learning methods</h4>
-            <div class="pub-abstract-wrap"><p class="pub-abstract">Applies machine-learning methods to longitudinal clinical and epidemiological data to predict which women go on to develop depressive symptoms postpartum.</p></div>
-            <div class="pub-foot">
-              <span class="pub-toggle">Summary <i class='bx bx-chevron-down'></i></span>
-            </div>
-          </div>
-        </div>
-
-      </div>
+<section class="sec split paper" id="certificates" data-short="Certificates" data-year="2026">
+  <div>
+    <p class="venue small"><b>Preprint</b><span>arXiv stat.ML, 2026</span></p>
+    <h3><span class="nb">Finite-Probe</span> <span class="nb">Total-Variation</span> Certificates for <span class="nb">Finite-Basis</span> Drifting Models</h3>
+    <p class="sum">Develops a held-out total-variation certificate for finite-basis drifting models by expressing finitely sampled numerator drift as vec(V<sub>X</sub>)&nbsp;=&nbsp;M&nbsp;c. The certificate propagates field-estimation error, operator-calibration error, representation residuals, and probe conditioning, and abstains when the observability margin is nonpositive. The analysis also identifies rank and symmetry degeneracies and proves large-bandwidth collapse toward mean matching.</p>
+    <a class="go" href="https://arxiv.org/abs/2608.01547" target="_blank" rel="noopener">View preprint</a>
+  </div>
+  <figure class="fig"><div class="stage"></div>
+    <div class="tool small">
+      <div class="knob"><label for="bw">Kernel bandwidth</label><input id="bw" type="range" min="-3" max="2" step="0.02" value="-0.8"><output class="dot" id="bwv" for="bw">0.27</output></div>
+      <p class="say quiet" id="bwsay"></p>
     </div>
-  </section>
+    <figcaption class="small quiet">Simulated. Yellow is data, violet is the model: the same three components with different weights. Arrows are the normalised drift at 21 probes.</figcaption></figure>
+</section>
 
-  <!-- ---------- CONTACT ---------- -->
-  <section id="contact" class="section">
-    <div class="container reveal">
-      <div class="section-title"><h2>Contact</h2><p>Get in touch</p></div>
-      <div class="contact-grid">
-        <div>
-          <p class="contact-intro">I'm always glad to talk through research problems, methods, or a possible collaboration. Email is the surest way to reach me.</p>
-          <ul class="contact-rows">
-            <li>
-              <span class="lbl">Email</span>
-              <a class="val" href="mailto:sam86andersson@gmail.com">sam86andersson@gmail.com</a>
-            </li>
-            <li>
-              <span class="lbl">Location</span>
-              <span class="val">Stockholm, Sweden</span>
-            </li>
-            <li>
-              <span class="lbl">GitHub</span>
-              <a class="val" href="https://github.com/SamAndersson-C" target="_blank" rel="noopener">SamAndersson-C</a>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Opens the visitor's email app pre-filled (no server needed).
-             To collect submissions instead, point action at a Formspree URL + method="post". -->
-        <form id="contactForm" data-email="sam86andersson@gmail.com">
-          <div class="row">
-            <div class="field"><label>Name</label><input type="text" name="name" placeholder="Your name" required /></div>
-            <div class="field"><label>Email</label><input type="email" name="email" placeholder="you@email.com" required /></div>
-          </div>
-          <div class="field"><label>Subject</label><input type="text" name="subject" placeholder="What's this about?" /></div>
-          <div class="field"><label>Message</label><textarea name="message" rows="5" placeholder="A few lines…" required></textarea></div>
-          <button class="contact-btn" type="submit">Send message <i class='bx bx-right-arrow-alt'></i></button>
-          <p class="form-note">Opens your email app — nothing is stored.</p>
-        </form>
-      </div>
+<section class="sec split paper" id="two-resolution" data-short="Two resolutions" data-year="2026">
+  <div>
+    <p class="venue small"><b>Preprint</b><span>arXiv stat.AP, 2026</span></p>
+    <h3><span class="nb">Two-resolution</span> state modelling of intermittent online gambling activity during Sweden's temporary <span class="nb">deposit-cap</span> period</h3>
+    <p class="sum">Pairs a calendar-time representation of 14.2 million player-days with a Bayesian mixed-emission hidden semi-Markov model of active gambling bouts. The model separates latent regimes that can share similar turnover while differing in playing time, approved deposits, and session counts, and uses Sweden's temporary deposit-cap period as a descriptive application rather than a causal policy-effect estimate.</p>
+    <a class="go" href="https://arxiv.org/abs/2609.07794" target="_blank" rel="noopener">View preprint</a>
+  </div>
+  <figure class="fig"><div class="stage"></div>
+    <div class="tool small">
+      <fieldset class="seg" id="res"><legend class="vh">Resolution</legend>
+        <label><input type="radio" id="res0" name="res" value="0" checked>Calendar days</label><label><input type="radio" id="res1" name="res" value="1">Active bouts</label></fieldset>
+      <p class="say quiet" id="ressay"></p>
     </div>
-  </section>
+    <figcaption class="small quiet">Simulated players. Height and colour are the latent regime.</figcaption></figure>
+</section>
 
+<section class="sec split paper" id="heavy-tails" data-short="Heavy tails" data-year="2026">
+  <div>
+    <p class="venue small"><b style="--s:var(--data)">Published</b><span>EPJ Data Science 15:77, 2026</span></p>
+    <h3 class="long"><span class="nb">Heavy-tail-aware</span> representation learning and dynamic Bayesian state modelling to derive an operational proxy definition of problem gambling risk from routine online gambling data</h3>
+    <p class="sum">Combines heavy-tail-aware window representations, teacher–student CVAE embeddings, backlog-aware label inference, and Gaussian hidden Markov models to derive a three-level operational risk proxy from routine online gambling telemetry under sparse, selectively observed manual labels. Evaluation uses leakage-controlled holdouts and capacity-constrained alerting across transactions, bets, sessions, and payments.</p>
+    <a class="go" href="https://doi.org/10.1140/epjds/s13688-026-00698-3" target="_blank" rel="noopener">View paper</a>
+  </div>
+  <figure class="fig"><div class="stage"></div>
+    <div class="tool small">
+      <div class="knob"><label for="thr">Threshold</label><input id="thr" type="range" min="0.12" max="1.4" step="0.01" value="0.46"><output class="dot" id="thrv" for="thr">0.46</output></div>
+      <p class="say quiet" id="thrsay"></p>
+    </div>
+    <figcaption class="small quiet">Simulated daily amounts with a Pareto tail. The part of each day above the ring is its exceedance.</figcaption></figure>
+</section>
+
+<section class="sec split paper" id="early-flags" data-short="Early flags" data-year="2025">
+  <div>
+    <p class="venue small"><b style="--s:var(--data)">Published</b><span>Journal of Behavioral Addictions 14(1):490–500, 2025</span></p>
+    <h3>Insights into the temporal dynamics of identifying problem gambling on an online casino</h3>
+    <p class="sum">A machine-learning study of 4.5 years of individual online-casino account data, examining how early and how reliably problem gambling can be flagged — using leakage-controlled, temporally held-out validation and 30/60/90-day truncation analysis.</p>
+    <a class="go" href="https://doi.org/10.1556/2006.2025.00013" target="_blank" rel="noopener">View paper</a>
+  </div>
+  <figure class="fig"><div class="stage"></div>
+    <div class="tool small">
+      <fieldset class="seg" id="cut"><legend class="vh">Days hidden from the model</legend>
+        <label><input type="radio" id="cut0" name="cut" value="0" checked>All days</label><label><input type="radio" id="cut30" name="cut" value="30">Hide 30</label><label><input type="radio" id="cut60" name="cut" value="60">Hide 60</label><label><input type="radio" id="cut90" name="cut" value="90">Hide 90</label></fieldset>
+      <p class="say quiet" id="cutsay"></p>
+    </div>
+    <figcaption class="small quiet">Simulated accounts over 240 days. Yellow accounts are the ones to flag.</figcaption></figure>
+</section>
+
+<section class="sec split paper" id="postpartum" data-short="Postpartum" data-year="2021">
+  <div>
+    <p class="venue small"><b style="--s:var(--data)">Published</b><span>Scientific Reports 11:7877, 2021</span></p>
+    <h3>Predicting women with depressive symptoms postpartum with <span class="nb">machine-learning</span> methods</h3>
+    <p class="sum">Applies machine-learning methods to longitudinal clinical and epidemiological data to predict which women go on to develop depressive symptoms postpartum.</p>
+    <a class="go" href="https://doi.org/10.1038/s41598-021-86368-y" target="_blank" rel="noopener">View paper</a>
+  </div>
+  <figure class="fig"><div class="stage"></div>
+    <div class="tool small">
+      <div class="knob"><label for="cf">Decision cut-off</label><input id="cf" type="range" min="-1.6" max="2.8" step="0.01" value="0.67"><output class="dot" id="cfv" for="cf">0.67</output></div>
+      <p class="say quiet" id="cfsay"></p>
+    </div>
+    <figcaption class="small quiet">Simulated risk scores with the paper's AUC of 0.81. Yellow goes on to have symptoms, violet does not.</figcaption></figure>
+</section>
+
+<!-- ==================== CONTACT ==================== -->
+<section class="sec" id="contact">
+  <figure class="fig"><div class="stage"></div></figure>
+  <div>
+    <h2>Get in touch</h2>
+    <p class="quiet" style="margin-top:18px;max-width:46ch">I'm always glad to talk through research problems, methods, or a possible collaboration. Email is the surest way to reach me.</p>
+    <ul class="rows">
+      <li><a href="mailto:sam86andersson@gmail.com">sam86andersson@gmail.com</a></li>
+      <li><a href="https://github.com/SamAndersson-C" target="_blank" rel="noopener">SamAndersson-C on GitHub</a></li>
+      <li class="quiet">Stockholm, Sweden</li>
+    </ul>
+  </div>
+  <form id="ask" data-email="sam86andersson@gmail.com">
+    <label class="vh" for="message">Message</label>
+    <textarea id="message" name="message" rows="4" required placeholder="Write a prompt. The cloud spells your last word."></textarea>
+    <div class="f">
+      <label>Name<input id="name" name="name" type="text" autocomplete="name" required></label>
+      <label>Email<input id="email" name="email" type="email" autocomplete="email" required></label>
+      <label>Subject<input id="subject" name="subject" type="text"></label>
+    </div>
+    <div class="end"><p class="small quiet">Opens your email app. Nothing is stored, and a person answers.</p><button type="submit">Send message</button></div>
+  </form>
+</section>
 </main>
 
-<!-- ============================ FOOTER ============================ -->
-<footer>
-  <div class="container">
-    <div class="social-links">
-      <a href="mailto:sam86andersson@gmail.com" aria-label="Email"><i class='bx bx-envelope'></i></a>
-      <a href="https://github.com/SamAndersson-C" target="_blank" rel="noopener" aria-label="GitHub"><i class='bx bxl-github'></i></a>
-    </div>
-    <small>© <span id="year"></span> Sam Andersson</small>
-  </div>
+<footer class="small quiet">
+  <p>© <span id="year">2026</span> Sam Andersson</p>
+  <p>Every picture on this page is the same <span class="n">96,000</span> samples.</p>
 </footer>
 
-<button id="top-btn" aria-label="Back to top"><i class='bx bx-up-arrow-alt'></i></button>
-
+<div id="bar">
+  <div class="btns">
+    <button id="play" type="button"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3.6v14H5zM11.4 3H15v14h-3.6z"/></svg><span class="vh">Pause motion</span></button>
+    <button id="resample" type="button" title="Draw new noise and run it again"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 6.7 5h-2.2A5 5 0 1 1 10 5c1.3 0 2.5.5 3.4 1.3L11 8.7h6.5V2.2l-2.6 2.6A7 7 0 0 0 10 3z"/></svg><span class="lab">Resample</span><span class="dot lab" id="seed">2608</span></button>
+  </div>
+  <nav id="scrub" aria-label="Sections"><svg aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#6a00a8"/><stop offset=".35" stop-color="#cc4778"/><stop offset=".7" stop-color="#fca636"/><stop offset="1" stop-color="#f0f921"/></linearGradient><clipPath id="gone"><rect id="gonerect" x="0" y="-10" width="0" height="60"/></clipPath></defs><path id="wave0" fill="rgba(189,178,224,.32)"/><path id="wave1" fill="url(#g)" clip-path="url(#gone)"/><circle id="head" r="6" cy="12" fill="#f6f1ff"/></svg><ol></ol></nav>
+  <p id="read"><span>t<b class="dot" id="rt">0.00</b></span><span class="tv" title="Plug-in total variation between two sets of 3,000 samples on a 20 by 10 grid. It stays a little above zero because both sets are finite.">Total variation to target<b class="dot" id="rv">1.00</b></span></p>
+</div>
 <script>
-/* ---------- mobile sidebar toggle ---------- */
-const body = document.body;
-const toggle = document.getElementById('navToggle');
-toggle.addEventListener('click', () => {
-  body.classList.toggle('nav-open');
-  toggle.querySelector('i').className = body.classList.contains('nav-open') ? 'bx bx-x' : 'bx bx-menu';
-});
-document.querySelectorAll('.nav-link').forEach(l =>
-  l.addEventListener('click', () => {
-    body.classList.remove('nav-open');
-    toggle.querySelector('i').className = 'bx bx-menu';
-  })
-);
+{
+'use strict';
+/* ------------------------------------------------------------------
+   One cloud of samples, many targets.
 
-/* ---------- typing effect ---------- */
-const typedEl = document.querySelector('.typed');
-if (typedEl) {
-  const items = typedEl.dataset.typedItems.split(',').map(s => s.trim());
-  let i = 0, ch = 0, deleting = false;
-  (function tick() {
-    const word = items[i];
-    typedEl.textContent = word.slice(0, deleting ? --ch : ++ch);
-    let delay = deleting ? 55 : 110;
-    if (!deleting && ch === word.length) { deleting = true; delay = 1500; }
-    else if (deleting && ch === 0) { deleting = false; i = (i + 1) % items.length; delay = 350; }
-    setTimeout(tick, delay);
-  })();
+   Every section owns a target distribution. As the next section scrolls
+   in, each sample follows a stochastic interpolant between the two:
+
+     x_t = (1 - t) x0 + t x1 + sigma * sqrt(2 t (1 - t)) * z,   z ~ N(0, I)
+
+   Samples are paired by horizontal rank, which is the optimal coupling
+   in one dimension, so the cloud flows instead of scrambling.
+   ------------------------------------------------------------------ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, smooth=x=>(x=clamp(x),x*x*(3-2*x)), TAU=Math.PI*2;
+const root=document.documentElement; root.classList.add('js');
+const keep={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+/* ---------- seeded random numbers ---------- */
+const uniform=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const normal=u=>{let v=null;return()=>{if(v!==null){const w=v;v=null;return w}const m=Math.sqrt(-2*Math.log(1-u())),a=TAU*u();v=m*Math.sin(a);return m*Math.cos(a)}};
+let seed=2608;
+
+/* ---------- plasma colour map (polynomial fit), shared by the shader and the page ---------- */
+const PL=[[.058732,.023337,.543340],[2.176515,.238383,.753960],[-2.689460,-7.455851,3.110800],[6.130348,42.346188,-28.518855],[-11.107436,-82.666311,60.139848],[10.023066,71.413618,-54.072187],[-3.658714,-22.931535,18.191908]];
+const plasma=t=>[0,1,2].map(k=>{let v=0;for(let j=6;j>=0;j--)v=v*t+PL[j][k];return Math.round(clamp(v)*255)});
+const css=(t,a=1)=>`rgba(${plasma(t)},${a})`;
+
+/* ---------- samples ---------- */
+const compact=Math.min(innerWidth,screen.width||innerWidth)<700;
+const N=compact?32000:96000; let shown=N;
+const say=()=>$$('.n').forEach(e=>e.textContent=shown.toLocaleString('en-GB')); say();
+const Z=new Float32Array(N*4);                       // three normals and one uniform per sample
+const U=new Float64Array(N), RANK=new Uint32Array(N); // a low-discrepancy label, so any prefix of the cloud is a fair subsample
+{ const g=normal(uniform(seed)),u=uniform(seed+1);
+  for(let i=0;i<N;i++){Z[4*i]=g();Z[4*i+1]=g();Z[4*i+2]=g();Z[4*i+3]=u();U[i]=(i+1)*.6180339887498949%1}
+}
+const order=f=>{const k=new Float64Array(N);for(let i=0;i<N;i++)k[i]=Math.floor(clamp(f(i)/16+.5)*2147483648)*131072+i;k.sort();const o=new Uint32Array(N);for(let i=0;i<N;i++)o[i]=k[i]%131072;return o}; // value and index packed in one double, so the sort is native
+order(i=>U[i]).forEach((i,k)=>RANK[i]=k);
+const couple=(...sets)=>{ // order by horizontal rank of the first set, the same way for all
+  const a=sets[0], o=order(i=>a[4*i]);
+  return sets.map(s=>{const d=new Float32Array(N*4);for(let i=0;i<N;i++){const j=4*o[RANK[i]];d.set(s.subarray(j,j+4),4*i)}return d}) };
+const fill=f=>{const d=new Float32Array(N*4);for(let i=0;i<N;i++)d.set(f(i),4*i);return d};
+
+/* ---------- target: text as a Gaussian mixture, one component per dot ---------- */
+function textMix(lines,tail='',rows=14,gap=5){ // tail: letters after the name, half size on the same baseline
+  const S=6,c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+  const font=s=>`800 ${s}px "Schibsted Grotesk",system-ui,sans-serif`;
+  x.font=font(100); const px=100*rows*S/x.measureText('H').actualBoundingBoxAscent;
+  x.font=font(px); if('letterSpacing' in x)x.letterSpacing=S*.5+'px';
+  const last=x.measureText(lines[lines.length-1]).width;x.font=font(px*.5);const extra=tail?x.measureText(tail).width+S*2.5:0;x.font=font(px);
+  const w=Math.max(last+extra,...lines.map(l=>x.measureText(l).width)),low=Math.max(...lines.map(l=>x.measureText(l).actualBoundingBoxDescent));
+  const top=Math.max(0,...lines.slice(0,1).map(l=>x.measureText(l).actualBoundingBoxAscent-rows*S));
+  const cols=Math.ceil(w/S)+1,H=Math.ceil((top+lines.length*rows*S+(lines.length-1)*gap*S+low)/S)+1;
+  c.width=cols*S;c.height=H*S;x.font=font(px);if('letterSpacing' in x)x.letterSpacing=S*.5+'px';x.fillStyle='#fff';
+  lines.forEach((l,i)=>x.fillText(l,S*.5,top+rows*S+i*(rows+gap)*S));
+  if(tail){x.font=font(px*.5);x.fillText(tail,S*3+last,top+rows*S+(lines.length-1)*(rows+gap)*S)}
+  const im=x.getImageData(0,0,c.width,c.height).data,mu=[]; let sum=0;
+  for(let q=0;q<cols;q++)for(let r=0;r<H;r++){let a=0;for(let i=0;i<S;i++)for(let j=0;j<S;j++)a+=im[4*((r*S+i)*c.width+q*S+j)+3];
+    a/=255*S*S;if(a>.32){sum+=smooth((a-.2)/.5);mu.push([q-(cols-1)/2,(H-1)/2-r,sum])}}
+  if(!mu.length)return noiseBall();
+  const data=fill(i=>{const u=U[i]*sum;let a=0,b=mu.length-1;while(a<b){const m=a+b>>1;mu[m][2]<u?a=m+1:b=m}
+    const m=mu[a];return[m[0],m[1],0,clamp(.3+.7*(m[0]/cols+.5)+.05*(Z[4*i+3]-.5),.02,1)]});
+  return{data,ex:cols/2,ey:H/2+1.3,jit:.21,text:true};
+}
+const noiseBall=()=>({data:fill(i=>[Z[4*i]*.42,Z[4*i+1]*.42,Z[4*i+2]*.42,.12+.34*Z[4*i+3]]),ex:1.9,ey:1,jit:0});
+
+/* ---------- target: Svensson attractor ---------- */
+function svensson(){
+  const a=1.4,b=1.56,c=1.4,d=-6.56;let x=.1,y=.1;const step=()=>{const X=d*Math.sin(a*x)-Math.sin(b*y),Y=c*Math.cos(a*x)+Math.cos(b*y),o=x;x=X;y=Y;return o};
+  for(let i=0;i<60;i++)step();
+  const [data]=couple(fill(()=>{const o=step();return[x/7.56,y/2.4,o/7.56*.62,.3+.66*Math.pow(Math.abs(o)/7.56,1.3)]}));
+  return{data,ex:1.02,ey:1.02,jit:.002};
 }
 
-/* ---------- scroll-spy ---------- */
-const sections = [...document.querySelectorAll('main section[id]')];
-const links = [...document.querySelectorAll('.nav-link')];
-const spy = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
-    }
-  });
-}, { rootMargin: '-45% 0px -50% 0px' });
-sections.forEach(s => spy.observe(s));
+/* ---------- the papers: tf-idf, cosine similarity, principal coordinates ---------- */
+const papers=$$('.paper').map((el,i)=>({el,id:el.id,short:el.dataset.short,year:el.dataset.year,title:$('h3',el).textContent,venue:$('.venue span',el).textContent,hue:[.3,.46,.62,.78,.94][i]}));
+const stop=new Set('a an and as at by can during for from go how in into is of on or rather than that the to toward under when which while with also across uses using this it its'.split(' '));
+const stem=w=>w.toLowerCase().replace(/ies$/,'y').replace(/([a-z]{3})s$/,(m,p)=>p.endsWith('s')?m:p);
+const words=s=>(s.toLowerCase().match(/[a-zåäö]+/g)||[]).filter(w=>w.length>1&&!stop.has(w)).map(stem);
+{ const T=papers.map(p=>words(p.title+' '+$('.sum',p.el).textContent)),df={};
+  T.forEach(t=>new Set(t).forEach(w=>df[w]=(df[w]||0)+1));
+  papers.forEach((p,i)=>{const v={};T[i].forEach(w=>v[w]=(v[w]||0)+1);let n=0;for(const w in v){v[w]*=Math.log((1+T.length)/(1+df[w]))+1;n+=v[w]**2}n=Math.sqrt(n);p.top=0;for(const w in v){v[w]/=n;p.top=Math.max(p.top,v[w])}p.v=v}) }
+const cosine=(a,b)=>{let s=0;for(const w in a.v)s+=a.v[w]*(b.v[w]||0);return s};
+const SIM=papers.map(a=>papers.map(b=>cosine(a,b)));
+const coords=(()=>{ // classical scaling of the chordal distances 2(1 - cos): eigenvectors of the centred similarity matrix
+  const n=SIM.length,row=SIM.map(r=>r.reduce((a,b)=>a+b)/n),all=row.reduce((a,b)=>a+b)/n;
+  let B=SIM.map((r,i)=>r.map((s,j)=>s-row[i]-row[j]+all)),out=papers.map(()=>[]);
+  for(let k=0;k<3;k++){let v=Array.from({length:n},(_,i)=>Math.sin(i*2.1+k+1)),l=0;
+    for(let it=0;it<400;it++){const w=B.map(r=>r.reduce((s,b,j)=>s+b*v[j],0));l=Math.hypot(...w)||1;v=w.map(x=>x/l)}
+    v.forEach((x,i)=>out[i].push(x*Math.sqrt(l)));B=B.map((r,i)=>r.map((b,j)=>b-l*v[i]*v[j]))}
+  const m=Math.max(...out.map(p=>Math.hypot(...p)));return out.map(p=>p.map(x=>x/m*.78)) })();
+const embed=()=>{const g=normal(uniform(seed+3));const [data]=couple(fill(i=>{const j=i%5,c=coords[j];return[c[0]+g()*.085,c[1]+g()*.085,c[2]+g()*.085,papers[j].hue]}));return{data,ex:1.02,ey:1.02,jit:0}};
 
-/* ---------- scroll reveal ---------- */
-const revealer = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealer.unobserve(e.target); } });
-}, { threshold: 0.15 });
-document.querySelectorAll('.reveal').forEach(el => revealer.observe(el));
+/* ---------- target 1: two mixtures on one basis, equal means ---------- */
+const MIX={mu:[-.95,0,.95],s:.2,a:[.42,.16,.42],b:[.1,.8,.1]};
+const mixture=()=>{const u=uniform(seed+4),g=normal(u);const [data]=couple(fill(i=>{const d=i%2,w=d?MIX.a:MIX.b;let q=u(),j=0;while(q>w[j]&&j<2)q-=w[j++];return[MIX.mu[j]+g()*MIX.s,g()*MIX.s,g()*MIX.s,(d?.92:.27)+.05*g()*.5]}));return{data,ex:1.5,ey:.92,jit:0}};
+const drift=(x,y,tau)=>{ // normalised drift with a Gaussian kernel, in closed form for Gaussian mixtures
+  const v=MIX.s**2+tau**2;let p=0,pm=0,q=0,qm=0;MIX.mu.forEach((m,j)=>{const e=Math.exp(-((x-m)**2)/(2*v));p+=MIX.a[j]*e;pm+=MIX.a[j]*e*m;q+=MIX.b[j]*e;qm+=MIX.b[j]*e*m});
+  return tau**2/v*(pm/p-qm/q) };
+const mixTV=(()=>{let s=0;const h=.005;for(let x=-2.5;x<2.5;x+=h){let f=0;MIX.mu.forEach((m,j)=>f+=(MIX.a[j]-MIX.b[j])*Math.exp(-((x-m)**2)/(2*MIX.s**2)));s+=Math.abs(f)*h}return s/2/(MIX.s*Math.sqrt(TAU))})();
+const probes=[];for(let i=0;i<7;i++)for(let j=0;j<3;j++)probes.push([-1.2+.4*i,(j-1)*.36]);
 
-/* ---------- publications filter ---------- */
-const filters = document.querySelectorAll('.filters li');
-const cards = document.querySelectorAll('.portfolio-grid .card');
-filters.forEach(f => f.addEventListener('click', () => {
-  filters.forEach(x => x.classList.remove('active'));
-  f.classList.add('active');
-  const cat = f.dataset.filter;
-  cards.forEach(c => c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none');
-}));
+/* ---------- target 2: player-days, then the active bouts pulled out of them ---------- */
+function bouts(){
+  const u=uniform(seed+5),P=18,D=84,days=[],runs=[];
+  for(let p=0;p<P;p++){let d=-(u()*16|0);const slow=6+u()*22;
+    while(d<D){for(let g=2+(-Math.log(1-u())*slow|0);g>0&&d<D;g--,d++)if(d>=0)days.push({p,d,l:0});
+      const run=[];let l=1+(u()*4|0);for(let s=1+(u()*3|0);s>0;s--){for(let k=1+(-Math.log((1-u())*(1-u()))*1.7|0);k>0;k--,d++)if(d>=0&&d<D){const c={p,d,l,k:run.length};run.push(c);days.push(c)}l=1+(l-1+1+(u()*3|0))%4}
+      if(run.length)runs.push(run)}}
+  runs.sort((a,b)=>b.length-a.length);runs.forEach((r,i)=>r.forEach(c=>c.r=i));
+  const act=days.filter(c=>c.l),idle=days.filter(c=>!c.l),long=runs[0].length,R=runs.length,share=.24;
+  const cal=new Float32Array(N*4),run=new Float32Array(N*4);
+  for(let i=0;i<N;i++){const on=u()>share,c=on?act[u()*act.length|0]:idle[u()*idle.length|0],e=on?c:act[u()*act.length|0],f=u(),q=[.1,.38,.56,.76,.98];let a=u()-.5,b=u()-.5,h=1;
+    if(on&&f>.5){h=u();if(f>.8)a=f>.9?.5:-.5;else b=f>.65?.5:-.5}
+    cal.set([((c.d+.5+a*.84)/D-.5)*3,on?h*c.l*.135-.2:-.2,((c.p+.5+b*.62)/P-.5)*1.75,on?q[c.l]-.16*(1-h):4.2],4*i);
+    run.set([((e.k+.5+a*.88)/long-.5)*3,h*e.l*.05,((e.r+.5+b*.72)/R-.5)*2.3,q[e.l]-.1*(1-h)],4*i)}
+  const [a,b]=couple(cal,run);
+  return{states:[{data:a,ex:1.66,ey:.95,jit:0,yaw:-.46,pitch:.66},{data:b,ex:1.62,ey:1.12,jit:0,yaw:0,pitch:1.28,lift:0}],P,D,R,act:act.length,days:days.length};
+}
 
-/* ---------- back to top ---------- */
-const topBtn = document.getElementById('top-btn');
-addEventListener('scroll', () => topBtn.style.display = scrollY > 400 ? 'flex' : 'none');
-topBtn.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+/* ---------- target 3: heavy-tailed daily amounts ---------- */
+const HT=(()=>{const u=uniform(seed+6),h=Array.from({length:180},()=>Math.min(1.5,.075*(1-u())**(-1/1.2)));return{h,sum:h.reduce((a,b)=>a+b),u:.46}})();
+const paintTail=d=>{for(let i=0;i<N;i++){const y=d[4*i+1]+.55;d[4*i+3]=y>HT.u?.76+.24*clamp((y-HT.u)/.7):.24+.24*y/Math.max(HT.u,.2)}};
+function towers(){
+  const u=uniform(seed+7),cum=[];HT.h.reduce((s,h,i)=>cum[i]=s+h+.05,0);const T=cum[179];
+  const raw=fill(()=>{const q=u()*T;let a=0,b=179;while(a<b){const m=a+b>>1;cum[m]<q?a=m+1:b=m}const th=(a+.18+.64*u())/180*TAU,r=.93+.05*u();return[r*Math.cos(th),u()*HT.h[a]-.55,r*Math.sin(th),0]});
+  const [data]=couple(raw);paintTail(data);return{data,ex:1.08,ey:1.04,jit:0};
+}
 
-/* ---------- contact form -> email ---------- */
-const form = document.getElementById('contactForm');
-form.addEventListener('submit', e => {
-  e.preventDefault();
-  const d = new FormData(form);
-  const name = (d.get('name') || '').trim();
-  const email = (d.get('email') || '').trim();
-  const subj = (d.get('subject') || '').trim();
-  const msg = (d.get('message') || '').trim();
-  const subject = encodeURIComponent(subj || ('Message from ' + name));
-  const bodyTxt = encodeURIComponent(msg + '\n\n— ' + name + (email ? ' (' + email + ')' : ''));
-  location.href = `mailto:${form.dataset.email}?subject=${subject}&body=${bodyTxt}`;
-});
+/* ---------- target 4: account trajectories, with recent days hidden ---------- */
+const TR=(()=>{const u=uniform(seed+8),g=normal(u),A=15,T=240;const y=Array.from({length:A},(_,a)=>{const hot=a%4===2,b=.07+.1*u(),s=70+90*u(),out=[];let e=0;for(let t=0;t<T;t++){e=.93*e+g()*.021;out.push(Math.max(.012,b+e*(hot?1.5:1)+(hot?.78/(1+Math.exp(-(t-s)/17)):0)))}return{hot,out}});return{A,T,y,hide:0}})();
+const paintTrace=d=>{for(let i=0;i<N;i++){const day=(d[4*i]/3+.5)*TR.T,w=d[4*i+3],v=w%2,fill=Math.abs(v-.95)>.01&&Math.abs(v-.42)>.01;d[4*i+3]=v+(day>TR.T-TR.hide?2:fill?4:0)}};
+function traces(){
+  const u=uniform(seed+9);const [data]=couple(fill(()=>{const a=u()*TR.A|0,t=u()*(TR.T-1),k=t|0,o=TR.y[a].out,y=o[k]+(o[k+1]-o[k])*(t-k),top=u()<.62,h=top?1:u(),hot=TR.y[a].hot;return[(t/TR.T-.5)*3,y*h-.35,((a+.5)/TR.A-.5)*-1.9+(u()-.5)*.012,top?(hot?.95:.42):4+(hot?.72:.2)]}));
+  paintTrace(data);return{data,ex:1.78,ey:.95,jit:.0025};
+}
 
-/* ---------- About: Svensson strange-attractor animation ---------- */
-(function(){
-  const canvas = document.getElementById('attractor');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 1, H = 1, x = 0.1, y = 0.1, t = 0, running = true;
+/* ---------- target 5: risk scores and a cut-off ---------- */
+const PH=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+const CL={gap:1.2416,c:.67,k:.52};               // equal-variance binormal scores: AUC = PHI(gap / sqrt 2) = 0.81
+const paintRisk=d=>{for(let i=0;i<N;i++){const on=d[4*i+3]%2>.6,f=d[4*i]/CL.k+.55>CL.c;d[4*i+3]=(on?.93:.33)+(f?0:4)}};
+function risk(){
+  const u=uniform(seed+10),g=normal(u);const [data]=couple(fill(()=>{const on=u()<.12;return[(g()+(on?CL.gap:0)-.55)*CL.k,g()*.3,g()*.3,on?.93:.33]}));
+  paintRisk(data);return{data,ex:1.6,ey:.9,jit:0};
+}
 
-  // Svensson attractor:  x' = d·sin(a·x) − sin(b·y),  y' = c·cos(a·x) + cos(b·y)
-  // c and d are fixed (they set the exact extent |d|+1 × |c|+1); a and b drift to morph.
-  const SC = 1.4, SD = -6.56, HX = Math.abs(SD) + 1, HY = Math.abs(SC) + 1;
-  function params(tt){
-    return [ 1.40 + 0.26*Math.sin(tt*0.00008),
-             1.56 + 0.22*Math.sin(tt*0.00010 + 1.3) ];
+/* ---------- sections ---------- */
+const osc=(a,w,b=0)=>t=>b+a*Math.sin(t*w);
+const SEC=[
+  {id:'home',label:'Home',make:()=>textMix(['Sam','Andersson'],'PhD'),left:true,size:1.75,glow:1.25,yaw:osc(.05,.35),pitch:osc(.03,.27)},
+  {id:'about',label:'About',make:svensson,size:1.5,glow:1.7,yaw:osc(.62,.21),pitch:osc(.2,.17,.1)},
+  {id:'research',label:'Research',make:embed,size:1.45,glow:.7,yaw:t=>t*.16,pitch:osc(.16,.23,.24)},
+  {id:'certificates',make:mixture,size:1.5,glow:.8,yaw:osc(.13,.31),pitch:osc(.06,.2,.05)},
+  {id:'two-resolution',make:bouts,size:1.5,glow:1.3,yaw:osc(.1,.24),pitch:()=>0},
+  {id:'heavy-tails',make:towers,size:1.45,glow:1,yaw:t=>t*.14,pitch:osc(.05,.21,.42)},
+  {id:'early-flags',make:traces,size:1.5,glow:1.15,yaw:osc(.1,.22,-.5),pitch:osc(.03,.2,.46)},
+  {id:'postpartum',make:risk,size:1.5,glow:.95,yaw:osc(.16,.23,.34),pitch:osc(.05,.19,.2)},
+  {id:'contact',label:'Contact',make:noiseBall,size:1.7,glow:1.15,yaw:osc(.05,.35),pitch:osc(.03,.27)}
+].map((s,i)=>Object.assign(s,{i,el:document.getElementById(s.id),stage:$('.stage',document.getElementById(s.id)),state:0}));
+SEC.forEach(s=>{s.label=s.label||s.el.dataset.short});
+const LAST=SEC.length-1;
+
+/* ---------- WebGL ---------- */
+const cloud=$('#cloud'),over=$('#over'),ink=over.getContext('2d');
+const gl=cloud.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'});
+const VS=`
+attribute vec4 aA,aB,aZ;
+uniform mat3 uRA,uRB,uQ;uniform vec4 uCA,uCB,uMix,uProbe,uLook,uView,uExtra;
+varying vec4 vC;
+vec3 plasma(float t){return clamp(${PL.map((c,j)=>`vec3(${c.map(x=>x.toFixed(6))})`).reduceRight((a,c)=>`(${c}+t*${a})`)},0.,1.);}
+float level(float w){return w<2.?1.:w<4.?.12:.36;}
+vec3 place(vec4 p,mat3 R,vec4 c){vec3 q=R*(p.xyz+c.w*aZ.xyz*vec3(1.,1.,.5))*c.z;float k=1500./(1500.-q.z);return vec3(c.x+q.x*k,c.y-q.y*k,k);}
+void main(){
+  vec3 a=place(aA,uRA,uCA),b=place(aB,uRB,uCB);float t=uMix.x;
+  vec3 x=mix(a,b,t);vec3 z=uQ*aZ.xyz;
+  float s=uMix.y+uMix.z*(.35+.65*uMix.z/uView.w)+step(uExtra.x,aZ.w)*uExtra.y;x.xy+=z.xy*s;
+  vec2 d=x.xy-uProbe.xy;float w=(x.x-uExtra.z)/70.,g=exp(-dot(d,d)/(2.*uProbe.z*uProbe.z))*uProbe.w+exp(-w*w)*uExtra.w,h=6.2831853*fract(aZ.w*4096.)+uLook.z;x.xy+=sqrt(-2.*log(max(aZ.w,1e-5)))*vec2(cos(h),sin(h))*g;
+  float v=mix(mod(aA.w,2.),mod(aB.w,2.),t),lev=mix(level(aA.w),level(aB.w),t);
+  float n=clamp(s/uView.w*7.+g*.03,0.,1.);
+  v=mix(v,.1+.36*aZ.w,n*.85);
+  float al=uLook.y*mix(lev,1.,n)*uMix.w*(1.-.45*n);
+  if(uLook.w>=0.)al*=abs(mix(aA.w,aB.w,t)-uLook.w)<.02?2.:.28;
+  vC=vec4(plasma(v),al);
+  gl_Position=vec4(x.x/uView.x*2.-1.,1.-x.y/uView.y*2.,0.,1.);
+  gl_PointSize=uLook.x*uView.z*x.z*(1.+.25*n);
+}`;
+const FS=`precision mediump float;varying vec4 vC;uniform vec4 uSoft;
+void main(){float r=length(gl_PointCoord-.5)*2.;float a=uSoft.x>.5?pow(max(0.,1.-r),2.):smoothstep(1.,.35,r);gl_FragColor=vec4(vC.rgb*vC.a*a,1.);}`;
+let ok=!!gl,uni={},bufZ,bufSnap;
+if(ok)try{
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+  const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));
+  ['aA','aB','aZ'].forEach((n,i)=>gl.bindAttribLocation(P,i,n));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
+  for(const n of['uRA','uRB','uQ','uCA','uCB','uMix','uProbe','uLook','uView','uExtra','uSoft'])uni[n]=gl.getUniformLocation(P,n);
+  bufZ=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufZ);gl.bufferData(gl.ARRAY_BUFFER,Z,gl.STATIC_DRAW);bufSnap=gl.createBuffer();
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);[0,1,2].forEach(i=>gl.enableVertexAttribArray(i));gl.clearColor(8/255,4/255,26/255,1);
+  root.classList.add('gl');
+  cloud.addEventListener('webglcontextlost',()=>{ok=false;root.classList.remove('gl')});
+}catch(e){ok=false;console.warn('Cloud unavailable:',e.message)}
+const upload=(s,data)=>{if(!ok)return;s.vbo=s.vbo||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,s.vbo);gl.bufferData(gl.ARRAY_BUFFER,data||s.data,gl.DYNAMIC_DRAW)};
+function ready(s){ // targets are sampled the first time they are needed
+  if(s.now)return s.now;const m=s.make();s.info=m;s.states=m.states||[m];s.states.forEach(x=>upload(x));return s.now=s.states[s.state];
+}
+
+/* ---------- layout ---------- */
+const view={w:1,h:1,d:1};
+function measure(){
+  view.w=cloud.clientWidth;view.h=cloud.clientHeight;view.d=Math.min(devicePixelRatio||1,2);
+  for(const c of[cloud,over]){const w=Math.round(view.w*view.d),h=Math.round(view.h*view.d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}}
+  const y=scrollY;SEC.forEach(s=>{const r=s.stage.getBoundingClientRect(),b=s.el.getBoundingClientRect();s.x=r.left;s.y=r.top+y;s.w=r.width;s.h=r.height;s.top=b.top+y});
+  track();
+}
+const chain=y=>{const H=innerHeight;let p=0;for(let i=1;i<=LAST;i++){const s=clamp((.8-(SEC[i].top-y)/H)/.55);if(s<=0)break;p=i-1+s;if(s<1)break}return p};
+const rot=(yaw,pitch)=>{const c=Math.cos(yaw),s=Math.sin(yaw),C=Math.cos(pitch),S=Math.sin(pitch);return[c,S*s,-C*s,0,C,S,s,-S*c,C*c]};
+const EYE=[1,0,0,0,1,0,0,0,1];
+
+/* ---------- state of the transport ---------- */
+let sweep=0,clock=0,last=0,p=0,dp=0,prev=0,jump=null,goal=null,settle=0,burst=1,held=true,burst0=0,q0=.7,q1=.4;
+let motion=keep.get('motion')?keep.get('motion')==='on':!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mouse={x:-1e4,y:-1e4,sx:0,sy:0,on:0,t:-9};
+const snap=new Float32Array(N*4);
+const T={A:null,B:null,t:0,s:0,burst:0,fade:1,extra:[2,0,0,0],probe:[0,0,1,0],turn:0};     // what is on screen now
+function frameOf(s,x=ready(s)){
+  const k=Math.min(s.w/2/x.ex,s.h/2/x.ey),mid=view.h/2,f=innerWidth<960?1:.74,cy=s.y+s.h/2-scrollY-(x.lift||0)*-k;
+  return{x,R:rot(s.yaw(clock)+(x.yaw||0)+mouse.sx*(x.text?.05:.12),s.pitch(clock)+(x.pitch||0)+mouse.sy*(x.text?.04:.08)),
+    c:[s.left?s.x+Math.min(x.ex*k,s.w/2):s.x+s.w/2,mid+clamp(cy-mid,-1.1*view.h,1.1*view.h)*f,k,x.jit*(x.text&&motion?1+.22*Math.sin(clock*1.1):1)],size:s.size*(x.text?clamp(k/9,.62,1.25):clamp(Math.min(s.w,s.h)/560,.72,1.15)),glow:s.glow,data:x.data,vbo:x.vbo,s}
+}
+const put=(F,i,o)=>{const d=F.data,j=4*i,h=F.c[3],x=d[j]+h*Z[j],y=d[j+1]+h*Z[j+1],z=d[j+2]+h*Z[j+2]*.5,R=F.R,s=F.c[2],k=1500/(1500-(R[2]*x+R[5]*y+R[8]*z)*s);o[0]=F.c[0]+(R[0]*x+R[3]*y+R[6]*z)*s*k;o[1]=F.c[1]-(R[1]*x+R[4]*y+R[7]*z)*s*k;return o};
+const at=(F,x,y,z)=>{const R=F.R,s=F.c[2],k=1500/(1500-(R[2]*x+R[5]*y+R[8]*z)*s);return[F.c[0]+(R[0]*x+R[3]*y+R[6]*z)*s*k,F.c[1]-(R[1]*x+R[4]*y+R[7]*z)*s*k]};
+const o1=[0,0],o2=[0,0];
+function where(i,o,base){ // the shader's position, on the CPU
+  put(T.A,i,o1);put(T.B,i,o2);const j=4*i,Q=T.Q,a=Z[j],b=Z[j+1],c=Z[j+2],s=T.s+T.burst*(.35+.65*T.burst/T.ref)+(!base&&Z[j+3]>=T.extra[0]?T.extra[1]:0);
+  const zx=Q[0]*a+Q[3]*b+Q[6]*c,zy=Q[1]*a+Q[4]*b+Q[7]*c;let x=o1[0]+(o2[0]-o1[0])*T.t+zx*s,y=o1[1]+(o2[1]-o1[1])*T.t+zy*s;
+  if(base){o[0]=x;o[1]=y;return o}
+  const P=T.probe,E=T.extra,g=(P[3]?Math.exp(-((x-P[0])**2+(y-P[1])**2)/(2*P[2]*P[2]))*P[3]:0)+(E[3]?Math.exp(-(((x-E[2])/70)**2))*E[3]:0);if(g>.01){const w=Z[j+3],r=Math.sqrt(-2*Math.log(Math.max(w,1e-5)))*g,h=TAU*(w*4096%1)+T.turn;x+=r*Math.cos(h);y+=r*Math.sin(h)}o[0]=x;o[1]=y;return o;
+}
+function freeze(){ // keep the cloud exactly where it is and use that as the next starting distribution
+  const o=[0,0],dA=T.A.data,dB=T.B.data;for(let i=0;i<N;i++){where(i,o,true);const j=4*i,w=T.t<.5?dA[j+3]:dB[j+3];snap[j]=o[0];snap[j+1]=-o[1];snap[j+2]=0;snap[j+3]=w}
+  gl.bindBuffer(gl.ARRAY_BUFFER,bufSnap);gl.bufferData(gl.ARRAY_BUFFER,snap,gl.DYNAMIC_DRAW);const s=T.t<.5?T.A:T.B;burst0=-99;
+  return{fixed:true,R:EYE,c:[0,0,1,0],size:s.size,glow:s.glow,data:snap,vbo:bufSnap,s:s.s};
+}
+function go(sec,time=1.5,kick=1){if(!ok||!T.A){p=sec.i;return}const A=freeze();jump={A,sec,from:p,t0:clock2,time:motion?time:.45,kick};}
+let clock2=0;
+
+function tick(now){
+  requestAnimationFrame(tick);
+  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clock2+=dt;if(motion)clock+=dt;
+  const y=scrollY,want=chain(y),k=1-Math.exp(-dt*9);
+  dp+=((want-prev)/Math.max(dt,.001)-dp)*Math.min(1,dt*10);prev=want;
+  if(!ok){head(want);return}
+  mouse.sx+=((mouse.x>-1e3?mouse.x/view.w-.5:0)-mouse.sx)*Math.min(1,dt*3);mouse.sy+=((mouse.y>-1e3?mouse.y/view.h-.5:0)-mouse.sy)*Math.min(1,dt*3);
+  /* which pair of targets, and how far between them */
+  if(jump){const f=clamp((clock2-jump.t0)/jump.time);T.A=jump.A;T.B=frameOf(jump.sec);T.t=smooth(f);
+    settle=Math.round(want)!==jump.sec.i&&Math.abs(dp)<1.5?settle+dt:0;if(f>=1){p=jump.sec.i;jump=null;settle=0}else if(settle>.22){settle=0;go(SEC[Math.round(want)],1.3)}}
+  if(!jump){
+    if(Math.abs(want-p)>1.2){if(goal!==null||Math.abs(dp)<2.2){const g=goal!==null?goal:Math.round(want);goal=null;go(SEC[g],1.6)}}
+    else{goal=null;p+=(want-p)*k}
+    if(jump){T.A=jump.A;T.B=frameOf(jump.sec);T.t=0}
+    else{const i=Math.min(LAST-1,Math.floor(p+1e-4)),f=clamp(p-i);T.A=frameOf(SEC[i]);T.B=frameOf(SEC[i+1]);T.t=smooth(f)}
   }
-  function batch(n, alpha){
-    const p = params(t), a = p[0], b = p[1];
-    ctx.globalCompositeOperation = 'lighter';
-    for(let i=0;i<n;i++){
-      const nx = SD*Math.sin(a*x) - Math.sin(b*y);
-      const ny = SC*Math.cos(a*x) + Math.cos(b*y);
-      x = nx; y = ny;
-      const sp = Math.min(1, Math.abs(nx)/HX + Math.abs(ny)/HY);
-      ctx.fillStyle = 'rgba('+(120+(sp*85|0))+','+(140+(sp*72|0))+','+(158+(sp*60|0))+','+alpha+')';
-      ctx.fillRect((0.5 + 0.47*nx/HX)*W, (0.5 + 0.47*ny/HY)*H, 1, 1);
-    }
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  function clearBg(){ ctx.globalCompositeOperation='source-over'; ctx.fillStyle='#0f1116'; ctx.fillRect(0,0,W,H); }
-  function drawStatic(){ for(let k=0;k<70;k++) batch(1600, 0.5); }
-  function resize(){
-    const r = canvas.getBoundingClientRect();
-    W = Math.max(1, Math.round(r.width));
-    H = Math.max(1, Math.round(r.height));
-    canvas.width = Math.round(W*dpr);
-    canvas.height = Math.round(H*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    clearBg();
-    if(reduce) drawStatic();
-  }
-  function frame(){
-    if(running){
-      ctx.globalCompositeOperation='source-over';
-      ctx.fillStyle='rgba(15,17,22,0.05)';   // gentle fade -> glowing morph
-      ctx.fillRect(0,0,W,H);
-      batch(5500, 0.5);
-      t += 16;
-    }
-    requestAnimationFrame(frame);
-  }
+  /* noise: the interpolant, the opening burst, and a little for scrolling fast */
+  const ref=T.ref=.3*Math.max(view.w,view.h*1.1),sig=.17*Math.min(view.w,view.h*1.1);
+  if(!held){const s=(clock2-burst0)/2.3;burst=s<.05&&burst0>1?Math.max(burst,s/.05):Math.pow(1-clamp(s),3.2)}
+  const rush=motion?clamp(Math.abs(dp)-2.6,0,6)/6*.6:0;
+  T.s=motion?sig*(Math.sqrt(2*T.t*(1-T.t))*(jump?jump.kick:1)+rush):0;T.burst=motion||held?burst*ref:0;T.fade=motion?1:Math.pow(Math.abs(2*T.t-1),1.4);
+  if(!motion)T.t=T.t<.5?0:1;
+  T.Q=rot(q0+clock*.22,q1+clock*.13);T.turn=clock*.9%TAU;
+  const live=clock2-mouse.t<3.5&&motion?1:0;mouse.on+=(live-mouse.on)*Math.min(1,dt*5);
+  T.probe=[mouse.x,mouse.y,62,mouse.on>.02&&mouse.x>-1e3?mouse.on*15:0];
+  /* three percent of the samples never settle, and a slow sweep redraws text column by column */
+  const F=T.t>.5?T.B:T.A,txt=motion&&F.x&&F.x.text&&!jump&&burst<.02?1:0,sw=(clock2%9)/5;sweep+=(txt-sweep)*Math.min(1,dt*3);
+  T.extra=[.97,ref*.95,F.c[0]-F.c[2]*(F.x?F.x.ex:0)-160+sw*(F.c[2]*(F.x?F.x.ex:0)*2+320),sw<1?sweep*9:0];
+  draw();overlay();head(jump&&jump.from!==undefined?jump.from+(jump.sec.i-jump.from)*T.t:p);meter();pace(dt);
+}
 
-  resize();
-  window.addEventListener('resize', resize);
-  if('ResizeObserver' in window){ new ResizeObserver(() => resize()).observe(canvas); }  // re-fit to the real size (fixes tiny canvas before mobile layout settles)
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(es => es.forEach(e => { running = e.isIntersecting; }), {threshold:0.05}).observe(canvas);
-  }
-  requestAnimationFrame(frame);
-})();
+function draw(){
+  const A=T.A,B=T.B,t=T.t;gl.viewport(0,0,cloud.width,cloud.height);gl.clear(gl.COLOR_BUFFER_BIT);
+  [[0,A.vbo],[1,B.vbo],[2,bufZ]].forEach(([i,b])=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(i,4,gl.FLOAT,false,0,0)});
+  gl.uniformMatrix3fv(uni.uRA,false,A.R);gl.uniformMatrix3fv(uni.uRB,false,B.R);gl.uniformMatrix3fv(uni.uQ,false,T.Q);
+  gl.uniform4fv(uni.uCA,A.c);gl.uniform4fv(uni.uCB,B.c);gl.uniform4f(uni.uMix,t,T.s,T.burst,T.fade);gl.uniform4fv(uni.uProbe,T.probe);gl.uniform4fv(uni.uExtra,T.extra);gl.uniform4f(uni.uView,view.w,view.h,view.d,T.ref);
+  const size=A.size+(B.size-A.size)*t,glow=(A.glow+(B.glow-A.glow)*t)*Math.sqrt(N/shown)*(compact?1.2:1),here=(t>.5?B:A).s,pick=pickHue!==null&&here&&here.id==='research'&&!jump?pickHue:-1;
+  gl.uniform4f(uni.uSoft,1,0,0,0);gl.uniform4f(uni.uLook,size*15,.021*glow,T.turn,pick);gl.drawArrays(gl.POINTS,0,shown/8|0);
+  gl.uniform4f(uni.uSoft,0,0,0,0);gl.uniform4f(uni.uLook,size,.56*glow,T.turn,pick);gl.drawArrays(gl.POINTS,0,shown);
+}
 
-/* ---------- publication cards: click to reveal abstract ---------- */
-document.querySelectorAll('.portfolio-grid .card').forEach(card => {
-  const toggle = () => card.setAttribute('aria-expanded', card.classList.toggle('open') ? 'true' : 'false');
-  card.addEventListener('click', toggle);
-  card.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-  });
-});
-document.querySelectorAll('.portfolio-grid .pub-link').forEach(a =>
-  a.addEventListener('click', e => e.stopPropagation())   // follow the DOI without toggling the card
-);
+/* ---------- line work over the cloud ---------- */
+let dirty=false,pickHue=null;
+const line=(pts,close)=>{ink.beginPath();pts.forEach((q,i)=>i?ink.lineTo(q[0],q[1]):ink.moveTo(q[0],q[1]));if(close)ink.closePath()};
+const arrow=(x,y,u,v,w=1.6)=>{const l=Math.hypot(u,v);if(l<1.5)return;const a=Math.atan2(v,u),h=Math.min(8,l*.45);ink.lineWidth=w;ink.beginPath();ink.moveTo(x,y);ink.lineTo(x+u,y+v);ink.moveTo(x+u-h*Math.cos(a-.5),y+v-h*Math.sin(a-.5));ink.lineTo(x+u,y+v);ink.lineTo(x+u-h*Math.cos(a+.5),y+v-h*Math.sin(a+.5));ink.stroke()};
+const TOP={
+  research(F){const q=coords.map(c=>at(F,...c));ink.lineWidth=1.5;
+    for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){ink.strokeStyle=css(.35+3*SIM[i][j],clamp(.12+4.5*SIM[i][j],0,.9));ink.lineWidth=.8+12*SIM[i][j];line([q[i],q[j]]);ink.stroke()}
+    ink.font='600 15px "Schibsted Grotesk",system-ui,sans-serif';ink.textAlign='center';const up=q.map((c,i)=>({i,x:c[0],y:c[1]-F.c[2]*.21})).sort((a,b)=>b.y-a.y);up.forEach((a,k)=>{for(let m=0;m<k;m++){const b=up[m];if(Math.abs(a.x-b.x)<108&&b.y-a.y<21)a.y=b.y-21}});
+    up.forEach(({i,x,y})=>{const c=[x,y],on=pickHue===null||pickHue===papers[i].hue;ink.globalAlpha*=on?1:.35;ink.lineWidth=5;ink.strokeStyle='rgba(8,4,26,.85)';ink.lineJoin='round';ink.strokeText(papers[i].short,c[0],y);ink.fillStyle='#f6f1ff';ink.fillText(papers[i].short,c[0],y);ink.globalAlpha/=on?1:.35})},
+  certificates(F){ink.font='700 17px "Schibsted Grotesk",system-ui,sans-serif';ink.textAlign='center';[[-.95,'data',.95],[0,'model',.42],[.95,'data',.95]].forEach(([x,w,v])=>{const q=at(F,x,.74,0);ink.fillStyle=v<.5?'#e58cf0':css(v);ink.fillText(w,q[0],q[1])});const tau=Math.exp(+bw.value);probes.forEach(([x,y])=>{const a=at(F,x,y,.3),b=at(F,x+drift(x,y,tau)*.42,y,.3);ink.fillStyle='#f6f1ff';ink.beginPath();ink.arc(a[0],a[1],2.6,0,TAU);ink.fill();ink.strokeStyle='#f6f1ff';arrow(a[0],a[1],b[0]-a[0],b[1]-a[1],2)})},
+  'heavy-tails'(F){const r=.955,pts=Array.from({length:97},(_,i)=>at(F,r*Math.cos(i/96*TAU),HT.u-.55,r*Math.sin(i/96*TAU)));ink.strokeStyle='#f6f1ff';ink.lineWidth=1.6;line(pts);ink.stroke();ink.fillStyle='rgba(246,241,255,.05)';ink.fill()},
+  'early-flags'(F){if(!TR.hide)return;const x=(1-TR.hide/TR.T-.5)*3,q=[[x,-.35,1],[x,.62,1],[x,.62,-1],[x,-.35,-1]].map(c=>at(F,...c));line(q,true);ink.fillStyle='rgba(246,241,255,.07)';ink.fill();ink.strokeStyle='#f6f1ff';ink.lineWidth=1.4;ink.stroke()},
+  postpartum(F){const x=(CL.c-.55)*CL.k,q=[[x,-.86,-.6],[x,.86,-.6],[x,.86,.6],[x,-.86,.6]].map(c=>at(F,...c));line(q,true);ink.fillStyle='rgba(246,241,255,.07)';ink.fill();ink.strokeStyle='#f6f1ff';ink.lineWidth=1.6;ink.stroke()}
+};
+const H2=[[0,0]];for(const[r,n]of[[34,6],[68,12]])for(let i=0;i<n;i++)H2.push([r*Math.cos(i/n*TAU),r*Math.sin(i/n*TAU)]);
+function overlay(){
+  if(dirty){ink.setTransform(1,0,0,1,0,0);ink.clearRect(0,0,over.width,over.height);dirty=false}
+  ink.setTransform(view.d,0,0,view.d,0,0);ink.lineCap='round';
+  for(const[F,w]of[[T.A,1-T.t],[T.B,T.t]]){const s=F.s;if(F.fixed||!s||!TOP[s.id])continue;const a=Math.pow(w,5)*T.fade*(1-clamp(T.burst/T.ref*4));if(a<.02)continue;dirty=true;ink.globalAlpha=a;TOP[s.id](F)}
+  ink.globalAlpha=1;
+  if(T.probe[3]>1&&!jump){ // drift at a few probes around the cursor: where the cloud should go to match its target
+    const F=T.t>.5?T.B:T.A,h=24,R=170,gx=[],yx=[],o=[0,0],M=5000;
+    for(let i=0;i<M;i++){where(i,o);if(Math.abs(o[0]-mouse.x)<R&&Math.abs(o[1]-mouse.y)<R)gx.push(o[0],o[1]);put(F,i+M,o);if(Math.abs(o[0]-mouse.x)<R&&Math.abs(o[1]-mouse.y)<R)yx.push(o[0],o[1])}
+    const pull=(P,x,y)=>{let s=0,u=0,v=0;for(let i=0;i<P.length;i+=2){const a=P[i]-x,b=P[i+1]-y,e=Math.exp(-(a*a+b*b)/(2*h*h));s+=e;u+=e*a;v+=e*b}return s>.35?[u/s,v/s]:null};
+    dirty=true;ink.strokeStyle='#f6f1ff';H2.forEach(([a,b])=>{const x=mouse.x+a,y=mouse.y+b,g=pull(gx,x,y),q=pull(yx,x,y);if(!g||!q)return;ink.globalAlpha=mouse.on*.8;ink.fillStyle='#f6f1ff';ink.beginPath();ink.arc(x,y,1.7,0,TAU);ink.fill();const u=(q[0]-g[0])*2.4,v=(q[1]-g[1])*2.4;ink.globalAlpha=mouse.on*clamp(Math.hypot(u,v)/9,.15,.95);arrow(x,y,u,v,1.5)});ink.globalAlpha=1}
+}
 
-/* ---------- publication card headers: method-specific animations ----------
-   Each header depicts the core method of that paper:
-   01 temporal prediction  - streaming time series + forecast horizon
-   02 Gaussian HMM         - state graph with a token hopping between hidden states
-   03 hidden semi-Markov   - state path with variable-length dwell segments
-   04 ML classification    - two point clouds + a moving decision boundary
-   05 drifting model       - generated cloud drifts along a field onto the target distribution */
-(function(){
-  const canvases = [...document.querySelectorAll('.pub-canvas')];
-  if (!canvases.length) return;
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+/* ---------- total variation between the cloud and where it is heading ---------- */
+let mt=0;const rv=$('#rv'),rt=$('#rt');
+function meter(){
+  if(clock2-mt<.14)return;mt=clock2;const F=T.t>.5?T.B:T.A,G=F.fixed?T.B:F,M=3000,X=20,Y=10,o=[0,0],q=new Float32Array(X*Y+1),g=new Float32Array(X*Y+1);let a=1e9,b=-1e9,c=1e9,d=-1e9;const pts=[];
+  for(let i=M;i<2*M;i++){put(G,i,o);pts.push(o[0],o[1]);a=Math.min(a,o[0]);b=Math.max(b,o[0]);c=Math.min(c,o[1]);d=Math.max(d,o[1])}
+  const bin=(x,y)=>x<a||x>b||y<c||y>d?X*Y:Math.min(X-1,(x-a)/(b-a+1e-6)*X|0)+X*Math.min(Y-1,(y-c)/(d-c+1e-6)*Y|0);
+  for(let i=0;i<pts.length;i+=2)q[bin(pts[i],pts[i+1])]++;for(let i=0;i<M;i++){where(i,o);g[bin(o[0],o[1])]++}
+  let s=0;for(let i=0;i<q.length;i++)s+=Math.abs(q[i]-g[i]);rv.textContent=(s/2/M).toFixed(2);const e=T.burst/T.ref;rt.textContent=(!motion?1:e>.01?1-e:!jump&&T.t<.004?1:T.t).toFixed(2);
+}
+let slow=0,seen=0;function pace(dt){ // drop samples, not frames; any prefix of the cloud is still a fair sample
+  if(document.hidden||dt<=0)return;seen++;slow=slow*.96+dt*.04;if(seen>90&&slow>.03&&shown>16000){shown=Math.max(16000,Math.round(shown*.7/1000)*1000);say();seen=0;slow=.016}}
 
-  const KINDS = ['timeseries','drift','hmm','hsmm','classifier'];   // DOM order: cards 01, 05, 02, 03, 04
-  const HUES  = [[120,150,172],[128,152,176],[120,162,150],[168,160,148],[140,150,178]];
-  const rnd = () => Math.random();
-  const gauss = () => (rnd()+rnd()+rnd()-1.5)/1.5;
+/* ---------- transport bar ---------- */
+const scrub=$('#scrub'),list=$('#scrub ol'),headEl=$('#head'),gone=$('#gonerect');let W=1;
+list.innerHTML=SEC.map((s,i)=>`<li style="left:${i/LAST*100}%"><a href="#${s.id}">${s.label}</a></li>`).join('');const tabs=$$('a',list);
+function track(){W=scrub.clientWidth;const up=[],dn=[];for(let i=0;i<LAST;i++)for(let j=0;j<=20;j++){const t=smooth(j/20),h=1.1+Math.sqrt(2*t*(1-t))*13,x=((i+j/20)/LAST*W).toFixed(1);up.push(x+','+(12-h).toFixed(1));dn.unshift(x+','+(12+h).toFixed(1))}
+  const d='M'+up.concat(dn).join('L')+'Z';$('#wave0').setAttribute('d',d);$('#wave1').setAttribute('d',d)}
+let cur=-1;function head(q){const x=clamp(q/LAST)*W;headEl.setAttribute('cx',x.toFixed(1));gone.setAttribute('width',x.toFixed(1));const c=Math.round(q);if(c!==cur){cur=c;tabs.forEach((a,i)=>i===c?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}}
+{ let drag=false,moved=0,x0=0;const move=e=>{const r=scrub.getBoundingClientRect(),q=clamp((e.clientX-r.left)/r.width)*LAST,i=Math.min(LAST-1,q|0);scrollTo({top:SEC[i].top+(SEC[i+1].top-SEC[i].top)*(q-i),behavior:'instant'})};
+  scrub.addEventListener('pointerdown',e=>{drag=true;moved=0;x0=e.clientX});
+  addEventListener('pointermove',e=>{if(!drag)return;if(!moved&&Math.abs(e.clientX-x0)<5)return;moved=1;move(e)});
+  addEventListener('pointerup',e=>{if(drag&&!moved&&!e.target.closest('#scrub a')&&scrub.contains(e.target))move(e);drag=false});
+  scrub.addEventListener('dragstart',e=>e.preventDefault());scrub.addEventListener('click',e=>{if(moved)e.preventDefault()},true); }
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const s=SEC.find(s=>'#'+s.id===a.getAttribute('href'));if(s)goal=s.i});
+addEventListener('wheel',()=>goal=null,{passive:true});addEventListener('touchmove',()=>goal=null,{passive:true});
 
-  function seed(it){
-    const s = {};
-    if (it.kind === 'timeseries'){
-      s.lines = [
-        {base:0.42, amp:0.17, freq:6.5, spd:1.05, off:0.0},
-        {base:0.55, amp:0.12, freq:9.0, spd:1.40, off:1.7},
-        {base:0.31, amp:0.10, freq:4.5, spd:0.80, off:3.0}
-      ];
-      s.xn = 0.70;
-    } else if (it.kind === 'hmm'){
-      s.nodes = [{x:0.17,y:0.64},{x:0.40,y:0.40},{x:0.62,y:0.70},{x:0.85,y:0.46}];
-      s.edges = [[0,1],[1,2],[2,3],[1,3],[0,2]];
-      s.adj   = {0:[1,2], 1:[2,3,0], 2:[3,0], 3:[1]};
-      s.cur=0; s.next=1; s.p=0; s.ripples=[];
-    } else if (it.kind === 'hsmm'){
-      s.K=4; s.win=5.0; s.spd=0.85; s.segs=[]; s.gen=0; s.lastLvl=1;
-      s.add = () => { let l; do{ l=(rnd()*s.K)|0; }while(l===s.lastLvl); s.lastLvl=l;
-        const dur=0.45+rnd()*1.25; s.segs.push({t0:s.gen, t1:s.gen+dur, lvl:l}); s.gen+=dur; };
-      while (s.gen < s.win + 1) s.add();
-      s.head = s.win;
-    } else if (it.kind === 'drift'){
-      // Drifting generative model: a faint field carries generated samples q (accent)
-      // onto the fixed target distribution p (pale); the drift vanishes once q matches p.
-      s.tc = { x:0.69, y:0.50 };                              // target centroid (the attractor)
-      const sampT = () => (rnd() < 0.62
-            ? { x:s.tc.x+gauss()*0.085, y:s.tc.y+gauss()*0.095 }            // main lobe
-            : { x:s.tc.x-0.11+gauss()*0.05, y:s.tc.y+0.10+gauss()*0.05 });  // smaller lobe
-      s.tgt = []; for (let i=0;i<40;i++) s.tgt.push(sampT());               // p — fixed, pale
-      s.spawn = () => { const cx=0.16+rnd()*0.06, cy=0.30+rnd()*0.42; s.q=[];
-        for (let i=0;i<26;i++) s.q.push({x:cx+gauss()*0.05, y:cy+gauss()*0.06}); s.hold=0; };
-      s.q=[]; s.spawn();
-    } else {
-      s.pts=[];
-      const blob=(cx,cy,sx,sy,n,c)=>{ for(let i=0;i<n;i++) s.pts.push({x:cx+gauss()*sx, y:cy+gauss()*sy, c}); };
-      blob(0.33,0.40,0.10,0.13,42,0);
-      blob(0.67,0.63,0.11,0.12,42,1);
-      s.mx=0.5; s.my=0.515;
-    }
-    it.s = s;
-  }
+const play=$('#play');function setMotion(on){motion=on;keep.set('motion',on?'on':'off');showMotion()}
+function showMotion(){$('.vh',play).textContent=motion?'Pause motion':'Play motion';play.title=motion?'Pause motion':'Play motion';$('path',play).setAttribute('d',motion?'M5 3h3.6v14H5zM11.4 3H15v14h-3.6z':'M6 3l11 7-11 7z')}
+play.addEventListener('click',()=>setMotion(!motion));showMotion();
+$('#resample').addEventListener('click',()=>{seed=1000+Math.floor(Math.random()*9000);$('#seed').textContent=seed;const u=uniform(seed);q0=u()*TAU;q1=u()*TAU;held=false;burst0=Math.max(clock2,1.01);dice=uniform(seed+1);roll()});
 
-  function resize(it){
-    const r = it.canvas.getBoundingClientRect();
-    it.W = Math.max(1, Math.round(r.width));
-    it.H = Math.max(1, Math.round(r.height));
-    it.canvas.width = Math.round(it.W*dpr);
-    it.canvas.height = Math.round(it.H*dpr);
-    it.ctx.setTransform(dpr,0,0,dpr,0,0);
-    const g = it.ctx.createLinearGradient(0,0,0,it.H);
-    g.addColorStop(0,'#181b22'); g.addColorStop(1,'#0f1116');
-    it.grad = g;
-  }
+/* ---------- pointer ---------- */
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=clock2},{passive:true});
+document.addEventListener('pointerleave',()=>mouse.t=-9);
 
-  function draw(it, dt){
-    const ctx=it.ctx, W=it.W, H=it.H, col=it.col, s=it.s;
-    if (W<2 || H<2) return;
-    const C = (a)=> 'rgba('+col[0]+','+col[1]+','+col[2]+','+a+')';
-    ctx.globalCompositeOperation='source-over'; ctx.shadowBlur=0;
-    ctx.fillStyle = it.grad; ctx.fillRect(0,0,W,H);
+/* ---------- role: a softmax with a temperature ---------- */
+const ROLES=[['computational statistician',2.3],['probabilistic modeller',1.7],['doctor of philosophy',1.3],['data scientist',.6]];
+const temp=$('#temp'),odds=$('#odds'),role=$('#role');let dice=uniform(seed+1),spin=0;
+odds.innerHTML=ROLES.map(r=>`<li><span>${r[0]}</span><b></b></li>`).join('');const lis=$$('li',odds);
+const soft=T=>{const e=ROLES.map(r=>Math.exp((r[1]-2.3)/T)),s=e.reduce((a,b)=>a+b);return e.map(x=>x/s)};
+function showOdds(){const q=soft(+temp.value);$('#tempv').textContent=(+temp.value).toFixed(2);lis.forEach((l,i)=>{l.style.setProperty('--p',q[i].toFixed(4));$('b',l).textContent=q[i].toFixed(2)});return q}
+function resolve(el,text){ // letters settle in random order
+  cancelAnimationFrame(spin);if(!motion){el.textContent=text;return}const abc='abcdefghijklmnopqrstuvwxyz',at=[...text].map(()=>Math.random()*.55),t0=performance.now();
+  const f=()=>{const t=(performance.now()-t0)/1000;el.textContent=[...text].map((c,i)=>c===' '||t>at[i]?c:abc[Math.random()*26|0]).join('');if(t<.6)spin=requestAnimationFrame(f);else el.textContent=text};f()}
+function roll(){const q=showOdds();let u=dice(),i=0;while(u>q[i]&&i<q.length-1)u-=q[i++];lis.forEach((l,j)=>l.classList.toggle('hit',i===j));if(role.dataset.now!==ROLES[i][0]){role.dataset.now=ROLES[i][0];resolve(role,ROLES[i][0])}}
+temp.addEventListener('input',showOdds);temp.addEventListener('change',roll);showOdds();lis[0].classList.add('hit');role.dataset.now=ROLES[0][0];
+setInterval(()=>{if(motion&&!document.hidden&&scrollY<innerHeight*.7)roll()},3200);
 
-    if (it.kind === 'timeseries'){
-      const xn = s.xn*W;
-      ctx.fillStyle = C(0.07); ctx.fillRect(xn,0,W-xn,H);     // forecast band
-      const alphas=[0.42,0.30,0.24];
-      for (let li=0; li<s.lines.length; li++){
-        const L=s.lines[li];
-        ctx.beginPath();
-        for (let px=0; px<=W; px+=4){
-          const u=px/W;
-          const y=(L.base + L.amp*Math.sin(u*L.freq*6.283 + it.t*0.001*L.spd + L.off) + 0.02*Math.sin(u*23+it.t*0.004+li))*H;
-          px===0 ? ctx.moveTo(px,y) : ctx.lineTo(px,y);
-        }
-        ctx.strokeStyle=C(alphas[li]); ctx.lineWidth = li===0?2.2:1.4; ctx.stroke();
-        const ny=(L.base + L.amp*Math.sin(s.xn*L.freq*6.283 + it.t*0.001*L.spd + L.off))*H;
-        ctx.beginPath(); ctx.arc(xn,ny,2.6,0,6.3); ctx.fillStyle=C(0.95); ctx.shadowColor=C(0.95); ctx.shadowBlur=8; ctx.fill(); ctx.shadowBlur=0;
-      }
-      ctx.beginPath(); ctx.moveTo(xn,8); ctx.lineTo(xn,H-8);    // prediction horizon
-      ctx.strokeStyle=C(0.5); ctx.setLineDash([4,4]); ctx.lineWidth=1; ctx.stroke(); ctx.setLineDash([]);
-    }
+/* ---------- index of papers ---------- */
+$('#index').innerHTML=papers.map((p,i)=>`<li data-i="${i}"><span class="dot yr">${p.year}</span><a href="#${p.id}">${p.title.replace(/[^\s]+-[^\s]+/g,'<span class="nb">$&</span>')}<span class="small quiet">${p.venue.replace(/, \d{4}$/,'')}</span></a><span class="map" role="img" aria-label="${papers.map((q,j)=>j===i?'':q.short+' '+SIM[i][j].toFixed(2)).filter(Boolean).join(', ')}">${SIM[i].map((s,j)=>{const v=i===j?1:clamp(s/.2)*.72+.06;return`<i style="background:${css(v)};color:${v>.62?'#1a0833':'#f6f1ff'}" title="${papers[j].short}">${i===j?'1':s.toFixed(2).slice(1)}</i>`}).join('')}</span></li>`).join('');
+$$('#index li').forEach(l=>{const on=()=>pickHue=papers[l.dataset.i].hue,off=()=>pickHue=null;l.addEventListener('pointerenter',on);l.addEventListener('pointerleave',off);l.addEventListener('focusin',on);l.addEventListener('focusout',off)});
 
-    else if (it.kind === 'hmm'){
-      const N=s.nodes, X=(n)=>n.x*W, Y=(n)=>n.y*H;
-      ctx.lineWidth=1; ctx.strokeStyle=C(0.22);
-      for (const [a,b] of s.edges){
-        const ax=X(N[a]),ay=Y(N[a]),bx=X(N[b]),by=Y(N[b]);
-        ctx.beginPath(); ctx.moveTo(ax,ay); ctx.quadraticCurveTo((ax+bx)/2,(ay+by)/2-16,bx,by); ctx.stroke();
-      }
-      s.p += dt/0.95;
-      if (s.p>=1){ s.p=0; s.cur=s.next; s.ripples.push({n:s.cur,age:0}); const o=s.adj[s.cur]; s.next=o[(rnd()*o.length)|0]; }
-      for (let i=0;i<N.length;i++){
-        const x=X(N[i]),y=Y(N[i]);
-        ctx.beginPath(); ctx.arc(x,y,8,0,6.3);
-        ctx.fillStyle = i===s.cur ? C(0.9) : 'rgba(255,255,255,0.10)'; ctx.fill();
-        ctx.lineWidth=1.5; ctx.strokeStyle=C(0.7); ctx.stroke();
-      }
-      for (let i=s.ripples.length-1;i>=0;i--){
-        const rp=s.ripples[i]; rp.age+=dt; const a=0.5-rp.age*0.9;
-        if (a<=0){ s.ripples.splice(i,1); continue; }
-        ctx.beginPath(); ctx.arc(X(N[rp.n]),Y(N[rp.n]),8+rp.age*46,0,6.3); ctx.strokeStyle=C(a); ctx.lineWidth=1.5; ctx.stroke();
-      }
-      const A=N[s.cur],B=N[s.next],e=s.p*s.p*(3-2*s.p);
-      ctx.beginPath(); ctx.arc((A.x+(B.x-A.x)*e)*W,(A.y+(B.y-A.y)*e)*H,4.5,0,6.3);
-      ctx.fillStyle=C(1); ctx.shadowColor=C(1); ctx.shadowBlur=10; ctx.fill(); ctx.shadowBlur=0;
-    }
+/* ---------- words: resolve in random order, shaded by tf-idf weight in the summaries ---------- */
+function split(el,p){const r=uniform(seed+el.textContent.length),walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
+  nodes.forEach(n=>{const f=document.createDocumentFragment();n.data.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.append(w);return}const s=document.createElement('span');s.className='w';s.style.setProperty('--r',r().toFixed(2));
+    if(!p)s.textContent=w;else w.split(/([A-Za-zåäöÅÄÖ]+)/).forEach(b=>{const v=p.key.has(stem(b))?p.v[stem(b)]/p.top:0;if(v){const m=document.createElement('span');m.className='h';m.textContent=b;m.style.background=css(.1+.6*v,.3+.45*v);s.append(m)}else s.append(b)});f.append(s)});n.replaceWith(f)})}
+$$('[data-words]').forEach(e=>split(e));
+papers.forEach(p=>{const e=$('.sum',p.el);p.key=new Set([...new Set(words(e.textContent))].sort((a,b)=>p.v[b]-p.v[a]).slice(0,8));split(e,p)});
+{ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -22% 0px'});SEC.forEach(s=>$$(':scope>div',s.el).forEach(d=>io.observe(d))); }
 
-    else if (it.kind === 'hsmm'){
-      s.head += s.spd*dt;
-      while (s.gen < s.head + 1) s.add();
-      while (s.segs.length && s.segs[0].t1 < s.head - s.win) s.segs.shift();
-      const top=26, bot=H-14, bh=(bot-top)/(s.K-1);
-      const X=(t)=> ((t-(s.head-s.win))/s.win)*W, Y=(l)=> top + l*bh;
-      for (let l=0;l<s.K;l++){ ctx.beginPath(); ctx.moveTo(0,Y(l)); ctx.lineTo(W,Y(l)); ctx.strokeStyle='rgba(255,255,255,0.05)'; ctx.lineWidth=1; ctx.stroke(); }
-      ctx.beginPath(); let started=false, prevY=null;
-      for (const sg of s.segs){
-        const x0=X(sg.t0), x1=X(sg.t1), y=Y(sg.lvl);
-        if (!started){ ctx.moveTo(Math.max(0,x0),y); started=true; }
-        else { ctx.lineTo(x0,prevY); ctx.lineTo(x0,y); }
-        ctx.lineTo(Math.min(W,x1),y); prevY=y;
-      }
-      ctx.strokeStyle=C(0.55); ctx.lineWidth=2; ctx.stroke();
-      const cur=s.segs[s.segs.length-1];
-      if (cur){ ctx.beginPath(); ctx.arc(Math.min(W,X(s.head)),Y(cur.lvl),4.5,0,6.3); ctx.fillStyle=C(1); ctx.shadowColor=C(1); ctx.shadowBlur=10; ctx.fill(); ctx.shadowBlur=0; }
-    }
+/* ---------- one control per paper ---------- */
+const bw=$('#bw'),byId=i=>SEC.find(s=>s.id===i),repaint=(id,f)=>{const s=byId(id);ready(s);f(s.now.data);upload(s.now)};
+function showBw(){const t=Math.exp(+bw.value),m=Math.max(...probes.map(q=>Math.abs(drift(q[0],q[1],t))));$('#bwv').textContent=t.toFixed(2);
+  $('#bwsay').innerHTML=`Largest drift <b>${m.toFixed(2)}</b>, total variation <b>${mixTV.toFixed(2)}</b>. `+(t<.2?'A narrow kernel only sees what is next to each probe, so the drift barely registers the mismatch.':t<1.3?'The kernel spans neighbouring components, and the drift shows the mismatch.':'Only the means are left. They are equal, so the drift fades while the mismatch stays.')}
+bw.addEventListener('input',showBw);showBw();
+const resSay=()=>{const s=byId('two-resolution'),m=ready(s)&&s.info;$('#ressay').innerHTML=s.state?`<b>${m.R}</b> runs of play, lined up from their first day and sorted by length.`:`<b>${m.P}</b> players over <b>${m.D}</b> days. Most days have no play, and they stay in the data.`};
+$('#res').addEventListener('change',e=>{const s=byId('two-resolution');s.state=+e.target.value;const near=!jump&&Math.abs(p-s.i)<.5;if(near&&ok){const A=freeze();s.now=s.states[s.state];jump={A,sec:s,t0:clock2,time:motion?1.9:.45,kick:.1}}else s.now=s.states[s.state];resSay()});
+const thr=$('#thr');function showThr(){HT.u=+thr.value;const e=HT.h.filter(h=>h>HT.u);$('#thrv').textContent=HT.u.toFixed(2);$('#thrsay').innerHTML=`<b>${e.length}</b> of 180 days pass the threshold and carry <b>${Math.round(100*e.reduce((a,b)=>a+b,0)/HT.sum)}%</b> of the total.`}
+thr.addEventListener('input',()=>{showThr();repaint('heavy-tails',paintTail)});showThr();
+const cutSay=()=>$('#cutsay').innerHTML=TR.hide?`The last <b>${TR.hide}</b> days are hidden. A flag has to work on what is left.`:'All 240 days are visible. Hide the most recent ones and see which accounts still stand out.';
+$('#cut').addEventListener('change',e=>{TR.hide=+e.target.value;cutSay();repaint('early-flags',paintTrace)});cutSay();
+const cf=$('#cf');function showCf(){CL.c=+cf.value;$('#cfv').textContent=CL.c.toFixed(2);$('#cfsay').innerHTML=`Sensitivity <b>${Math.round(100*(1-PH(CL.c-CL.gap)))}%</b>, specificity <b>${Math.round(100*PH(CL.c))}%</b>. `+(Math.abs(CL.c-.67)<.03?'This is the balance the paper reports.':CL.c<.67?'More cases caught, more false alarms.':'Fewer false alarms, more cases missed.')}
+cf.addEventListener('input',()=>{showCf();repaint('postpartum',paintRisk)});showCf();
 
-    else if (it.kind === 'drift'){
-      const tcx=s.tc.x*W, tcy=s.tc.y*H;
-      ctx.lineWidth=1; ctx.strokeStyle=C(0.13);                 // faint field pointing to target
-      const GX=7, GY=4;
-      for (let a=0;a<GX;a++) for (let b=0;b<GY;b++){
-        const fx=(a+0.5)/GX*W, fy=(b+0.5)/GY*H;
-        let vx=tcx-fx, vy=tcy-fy; const d=Math.hypot(vx,vy)||1; vx/=d; vy/=d;
-        const ex=fx+vx*9, ey=fy+vy*9, ang=Math.atan2(vy,vx);
-        ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(ex,ey);
-        ctx.moveTo(ex,ey); ctx.lineTo(ex-4*Math.cos(ang-0.4), ey-4*Math.sin(ang-0.4));
-        ctx.moveTo(ex,ey); ctx.lineTo(ex-4*Math.cos(ang+0.4), ey-4*Math.sin(ang+0.4));
-        ctx.stroke();
-      }
-      for (const p of s.tgt){ ctx.beginPath(); ctx.arc(p.x*W,p.y*H,1.7,0,6.3); ctx.fillStyle='rgba(222,216,206,0.5)'; ctx.fill(); }
-      let near=0;
-      for (const p of s.q){
-        const cx=p.x*W, cy=p.y*H, vx=tcx-cx, vy=tcy-cy;
-        if (Math.hypot(vx,vy) < 0.13*Math.max(W,H)) near++;
-        p.x += (vx/W)*(dt/2.6) + gauss()*0.0016;
-        p.y += (vy/H)*(dt/2.6) + gauss()*0.0016;
-        ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(p.x*W,p.y*H);
-        ctx.strokeStyle=C(0.45); ctx.lineWidth=1.3; ctx.stroke();
-        ctx.beginPath(); ctx.arc(p.x*W,p.y*H,2,0,6.3); ctx.fillStyle=C(0.92); ctx.fill();
-      }
-      if (near > s.q.length*0.75){ s.hold += dt; if (s.hold > 0.7) s.spawn(); }
-    }
-    else {                                                    // classifier
-      const ang=2.15+0.13*Math.sin(it.t*0.0006);
-      for (const p of s.pts){
-        ctx.beginPath(); ctx.arc(p.x*W,p.y*H,2.6,0,6.3);
-        ctx.fillStyle = p.c===0 ? C(0.85) : 'rgba(222,216,206,0.58)'; ctx.fill();
-      }
-      const mx=s.mx*W, my=s.my*H, dx=Math.cos(ang), dy=Math.sin(ang), Lp=1.5*Math.max(W,H);
-      ctx.beginPath(); ctx.moveTo(mx-dx*Lp,my-dy*Lp); ctx.lineTo(mx+dx*Lp,my+dy*Lp);
-      ctx.strokeStyle=C(0.9); ctx.lineWidth=2; ctx.shadowColor=C(0.8); ctx.shadowBlur=8; ctx.stroke(); ctx.shadowBlur=0;
-    }
-  }
+/* ---------- contact: the cloud spells the last word ---------- */
+const form=$('#ask'),msg=$('#message');let wait=0,word='';
+msg.addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(()=>{const w=(msg.value.trim().split(/\s+/).pop()||'').slice(0,14);if(w===word)return;word=w;const s=SEC[LAST];ready(s);const x=w?textMix([w]):noiseBall();if(!ok)return;
+  const near=Math.abs(p-s.i)<.6||(jump&&jump.sec===s);const A=near&&T.A?freeze():null;upload(x);if(s.now.vbo&&s.now!==s.states[0])gl.deleteBuffer(s.now.vbo);s.now=x;if(A)jump={A,sec:s,t0:clock2,time:motion?.8:.3,kick:.3}},110)});
+form.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(form),v=k=>(d.get(k)||'').trim(),name=v('name'),email=v('email');
+  location.href=`mailto:${form.dataset.email}?subject=${encodeURIComponent(v('subject')||'Message from '+name)}&body=${encodeURIComponent(v('message')+'\n\n— '+name+(email?' ('+email+')':''))}`});
+$('#year').textContent=new Date().getFullYear();
 
-  const items = canvases.map((canvas,i) => {
-    const it = { canvas, ctx:canvas.getContext('2d'), kind:KINDS[i % KINDS.length], col:HUES[i % KINDS.length], W:1, H:1, t:i*900, active:false };
-    seed(it); resize(it); return it;
-  });
-  window.addEventListener('resize', () => items.forEach(resize));
-
-  if ('IntersectionObserver' in window){
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      const it = items.find(o => o.canvas === e.target); if (!it) return;
-      const was = it.active; it.active = e.isIntersecting;
-      if (it.active && !was) resize(it);   // re-fit when scrolled into view or un-filtered
-    }), { threshold: 0.02 });
-    items.forEach(it => io.observe(it.canvas));
-  } else { items.forEach(it => it.active = true); }
-
-  (function loop(){
-    for (const it of items){ if (!it.active) continue; draw(it,0.016); it.t += 16; }
-    requestAnimationFrame(loop);
-  })();
-})();
-
-/* ---------- Profile avatar: mixture-density mark ---------- */
-(function(){
-  const canvas = document.getElementById('avatarCanvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Three Gaussian components whose spread slowly breathes (uni- <-> multi-modal);
-  // each is drawn as a translucent fill and their sum is the bright mixture density on top.
-  const cen = [0.30, 0.50, 0.70], w = [0.40, 0.34, 0.26], sd = 0.072;
-  const tint = ['120,160,176', '110,168,158', '150,168,190'];
-  let W = 1, H = 1, t = 0, running = true, grad = null;
-
-  function resize(){
-    const r = canvas.getBoundingClientRect();
-    W = Math.max(1, Math.round(r.width));
-    H = Math.max(1, Math.round(r.height));
-    canvas.width  = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    grad = ctx.createRadialGradient(W*0.30, H*0.20, 1, W*0.5, H*0.5, Math.max(W,H)*0.62);
-    grad.addColorStop(0, '#1c1f27');
-    grad.addColorStop(1, '#0f1116');
-    if(reduce) frame();
-  }
-  function frame(){
-    ctx.clearRect(0,0,W,H);
-    ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
-    const spread = 0.45 + 0.55*(0.5 + 0.5*Math.sin(t*0.0005));
-    const m = [];
-    for(let k=0;k<3;k++) m.push(0.5 + (cen[k]-0.5)*spread + 0.015*Math.sin(t*0.0009 + k));
-    const comp = (u,j)=>{ const z=(u-m[j])/sd; return w[j]*Math.exp(-0.5*z*z); };
-    const f = (u)=> comp(u,0)+comp(u,1)+comp(u,2);
-    let fmax = 1e-6;
-    for(let g=0;g<=64;g++){ const fv=f(g/64); if(fv>fmax) fmax=fv; }
-    const padX=W*0.14, plotW=W*0.72, baseY=H*0.80, topPad=H*0.15, NS=72;
-    for(let k=0;k<3;k++){
-      ctx.beginPath(); ctx.moveTo(padX, baseY);
-      for(let i=0;i<=NS;i++){ const u=i/NS; ctx.lineTo(padX+u*plotW, baseY-(comp(u,k)/fmax)*(baseY-topPad)); }
-      ctx.lineTo(padX+plotW, baseY); ctx.closePath();
-      ctx.fillStyle = 'rgba('+tint[k]+',0.18)'; ctx.fill();
-    }
-    ctx.beginPath();
-    for(let i=0;i<=NS;i++){ const u=i/NS, x=padX+u*plotW, y=baseY-(f(u)/fmax)*(baseY-topPad); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
-    ctx.strokeStyle = 'rgba(208,220,226,0.95)'; ctx.lineWidth = 1.7; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(padX, baseY); ctx.lineTo(padX+plotW, baseY);
-    ctx.strokeStyle = 'rgba(150,172,192,0.25)'; ctx.lineWidth = 1; ctx.stroke();
-  }
-  function loop(){ if(running){ frame(); t += 16; } requestAnimationFrame(loop); }
-
-  resize();
-  window.addEventListener('resize', resize);
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(es => es.forEach(e => { running = e.isIntersecting; }), {threshold:0.05}).observe(canvas);
-  }
-  requestAnimationFrame(loop);
-})();
-
-document.getElementById('year').textContent = new Date().getFullYear();
+/* ---------- start ---------- */
+let touched=false;['wheel','touchstart','keydown','pointerdown'].forEach(e=>addEventListener(e,()=>touched=true,{once:true,passive:true}));
+const land=()=>{const s=SEC.find(s=>'#'+s.id===location.hash);if(s&&!touched)s.el.scrollIntoView({behavior:'instant'})}; // the script adds content above, so aim again at a linked section
+land();measure();new ResizeObserver(measure).observe(document.body);addEventListener('resize',measure);
+p=prev=chain(scrollY);
+const begin=()=>{if(!held)return;SEC[0].now=null;ready(SEC[0]);land();measure();p=prev=chain(scrollY);held=false;burst0=clock2;resSay();const idle=window.requestIdleCallback||(f=>setTimeout(f,120));let k=1;const next=()=>{if(k<=LAST){ready(SEC[k++]);idle(next)}};setTimeout(()=>idle(next),2400)};
+if(ok){(document.fonts?Promise.race([document.fonts.load('800 40px "Schibsted Grotesk"'),new Promise(r=>setTimeout(r,1800))]):Promise.resolve()).then(begin,begin)}else resSay();
+requestAnimationFrame(tick);
+}
 </script>
 </body>
 </html>
