@@ -6,13 +6,13 @@
 <title>Sam Andersson PhD — Computational Statistician</title>
 <meta name="description" content="Sam Andersson PhD — computational statistician working on probabilistic modelling and statistical machine learning for partially observed sequential data.">
 <link rel="canonical" href="https://sam-andersson.com/">
-<meta name="theme-color" content="#08041a">
+<meta name="theme-color" content="#170a3a">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sam-andersson.com/">
 <meta property="og:title" content="Sam Andersson PhD — Computational Statistician">
 <meta property="og:description" content="Probabilistic models for partially observed, time-structured data.">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308041a'/%3E%3Cg%3E%3Ccircle cx='8' cy='8' r='2.6' fill='%238f0da4'/%3E%3Ccircle cx='16' cy='8' r='2.6' fill='%23b12a90'/%3E%3Ccircle cx='24' cy='8' r='2.6' fill='%23cc4778'/%3E%3Ccircle cx='8' cy='16' r='2.6' fill='%23cc4778'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23f2844b'/%3E%3Ccircle cx='24' cy='24' r='2.6' fill='%23f0f921'/%3E%3Ccircle cx='16' cy='24' r='2.6' fill='%23fcce25'/%3E%3Ccircle cx='8' cy='24' r='2.6' fill='%23fca636'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23170a3a'/%3E%3Cg%3E%3Ccircle cx='8' cy='8' r='2.6' fill='%231fd6dc'/%3E%3Ccircle cx='16' cy='8' r='2.6' fill='%238a5cf0'/%3E%3Ccircle cx='24' cy='8' r='2.6' fill='%23ff3da6'/%3E%3Ccircle cx='8' cy='16' r='2.6' fill='%23ff3da6'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23ff7d52'/%3E%3Ccircle cx='24' cy='24' r='2.6' fill='%23ffd166'/%3E%3Ccircle cx='16' cy='24' r='2.6' fill='%23ffd166'/%3E%3Ccircle cx='8' cy='24' r='2.6' fill='%23ff7d52'/%3E%3C/g%3E%3C/svg%3E">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Sam Andersson","url":"https://sam-andersson.com/","jobTitle":"Computational Statistician","honorificSuffix":"PhD","alumniOf":{"@type":"CollegeOrUniversity","name":"Karolinska Institutet"},"address":{"@type":"PostalAddress","addressLocality":"Stockholm","addressCountry":"SE"},"sameAs":["https://github.com/SamAndersson-C"]}
 </script>
@@ -20,12 +20,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@100,100..900&family=Schibsted+Grotesk:wght@400..900&family=STIX+Two+Text:ital@1&display=swap">
 <style>
-/* One palette, taken from the "plasma" colour map: violet is noise, yellow is data. */
+/* One palette, a sunset: cyan is noise, orange is data, over a dusk sky. */
 :root{
   color-scheme:dark;
-  --ground:#08041a; --raised:#120b30;
-  --ink:#f6f1ff; --ink-2:#bdb2e0; --line:rgba(189,178,224,.24);
-  --violet:#8f0da4; --rose:#cc4778; --coral:#f2844b; --gold:#fcce25; --data:#f0f921;
+  --ground:#170a3a; --raised:#230f50;
+  --ink:#fff6fb; --ink-2:#dfcdf6; --line:rgba(223,205,246,.28);
+  --violet:#8a5cf0; --rose:#ff3da6; --coral:#ff7d52; --gold:#35e4ec; --data:#ffbf3f;
   --bar:64px;
   --side:max(clamp(20px,5vw,88px),(100vw - 1520px)/2);
 }
@@ -42,6 +42,7 @@ button{cursor:pointer}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .dot{font-family:Doto,"Schibsted Grotesk",monospace;font-weight:900;font-variation-settings:"ROND" 100;font-variant-numeric:tabular-nums}
 
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:radial-gradient(75vw 48vh at 74% 110%,rgba(255,118,60,.42),rgba(255,46,140,.2) 46%,rgba(255,46,140,0) 74%),linear-gradient(180deg,#0c0530 0%,#1c0a4c 36%,#3f1169 68%,#74196f 88%,#a02a63 100%)}
 #cloud,#over{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none}
 #cloud{z-index:0}#over{z-index:1}
 header,main,footer{position:relative;z-index:2}
@@ -85,18 +86,18 @@ header .out{margin-left:auto}
 .lower{display:grid;gap:26px clamp(40px,7vw,130px);align-items:end}
 @media(min-width:960px){.lower{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}}
 .role{font-size:clamp(25px,3vw,44px);line-height:1.15;font-weight:500;letter-spacing:-.015em}
-.role b{font-weight:700;background:linear-gradient(90deg,#cc4778,#f2844b 45%,#fcce25);-webkit-background-clip:text;background-clip:text;color:transparent}
+.role b{font-weight:700;background:linear-gradient(90deg,#ff3da6,#ff7d52 55%,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent}
 #odds{display:grid;gap:3px;margin-top:18px;max-width:560px}
 #odds li{position:relative;display:flex;justify-content:space-between;align-items:center;padding:4px 10px;isolation:isolate}
-#odds li::before{content:"";position:absolute;inset:0;z-index:-1;transform-origin:0 50%;transform:scaleX(var(--p,.25));transition:transform .5s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,#41049d,#8f0da4)}
-#odds li.hit::before{background:linear-gradient(90deg,#b12a90,#f2844b)}
+#odds li::before{content:"";position:absolute;inset:0;z-index:-1;transform-origin:0 50%;transform:scaleX(var(--p,.25));transition:transform .5s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,#0b4f9c,#0c87ad)}
+#odds li.hit::before{background:linear-gradient(90deg,#d81b84,#e8553f)}
 #odds b{font-weight:700;font-variant-numeric:tabular-nums}
 .knob{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-height:44px}
 .knob label,.knob legend{flex:none}
 .knob output{font-size:29px;line-height:1;min-width:2.5em}
 input[type=range]{-webkit-appearance:none;appearance:none;flex:1 1 150px;max-width:300px;height:44px;margin:0;background:none;cursor:grab}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#41049d,#b12a90,#f2844b,#fcce25)}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#41049d,#b12a90,#f2844b,#fcce25)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#1fd6dc,#8a5cf0,#ff3da6,#ff7d52,#ffd166)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#1fd6dc,#8a5cf0,#ff3da6,#ff7d52,#ffd166)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink);border:6px solid var(--ground);box-shadow:0 0 0 2px var(--ink)}
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--ink);border:6px solid var(--ground);box-shadow:0 0 0 2px var(--ink)}
 .eq{font:italic 400 clamp(18px,1.7vw,25px)/1.4 "STIX Two Text","Cambria Math",Georgia,serif;margin-top:14px}
@@ -141,7 +142,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .seg label{position:relative;padding:9px 16px;min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--line);margin-right:-1px;cursor:pointer}
 .seg label:first-of-type{border-radius:6px 0 0 6px}.seg label:last-of-type{border-radius:0 6px 6px 0}
 .seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.seg label:has(:checked){background:linear-gradient(90deg,#b12a90,#e16462);border-color:transparent;font-weight:650}
+.seg label:has(:checked){background:linear-gradient(90deg,#d81b84,#e0503c);border-color:transparent;font-weight:650}
 .seg label:has(:focus-visible){outline:2px solid var(--gold);outline-offset:3px}
 
 @media(max-width:480px){.seg{flex-wrap:nowrap}.seg label{padding:9px 11px}.knob{gap:6px 12px}.knob input{flex-basis:96px}}
@@ -153,27 +154,27 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 #contact .rows{margin-top:24px;display:grid;gap:12px}
 #contact .rows a{font-weight:600;font-size:clamp(18px,1.6vw,22px);overflow-wrap:anywhere}
 form{background:var(--raised);border:1.5px solid transparent;border-radius:26px;padding:10px;
-  background:linear-gradient(var(--raised),var(--raised)) padding-box,linear-gradient(100deg,#8f0da4,#cc4778 40%,#f2844b 70%,#fcce25) border-box}
+  background:linear-gradient(var(--raised),var(--raised)) padding-box,linear-gradient(100deg,#1fd6dc,#8a5cf0 34%,#ff3da6 66%,#ff7d52) border-box}
 form textarea{display:block;width:100%;min-height:128px;resize:vertical;background:none;border:0;padding:14px 16px;font-size:clamp(20px,1.8vw,26px);line-height:1.35}
 form textarea:focus,form .f input:focus{outline:none}
-form ::placeholder{color:#8f83b8;opacity:1}
+form ::placeholder{color:#b3a0dd;opacity:1}
 form .f{display:grid;gap:8px}
 @media(min-width:620px){form .f{grid-template-columns:1fr 1fr 1fr}}
-form .f label{display:block;background:rgba(189,178,224,.1);border-radius:14px;padding:8px 14px 6px;font-size:14px;color:var(--ink-2)}
+form .f label{display:block;background:rgba(223,205,246,.12);border-radius:14px;padding:8px 14px 6px;font-size:14px;color:var(--ink-2)}
 form .f label:focus-within{box-shadow:0 0 0 2px var(--gold)}
 form .f input{display:block;width:100%;border:0;background:none;padding:2px 0;font-size:17px;color:var(--ink);height:30px}
 form .end{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:10px 6px 2px 14px}
-form button{border:0;border-radius:999px;min-height:48px;padding:0 24px;font-weight:700;color:#1a0833;background:linear-gradient(90deg,#f2844b,#fcce25)}
-form button:hover{background:linear-gradient(90deg,#fca636,#f0f921)}
+form button{border:0;border-radius:999px;min-height:48px;padding:0 24px;font-weight:700;color:#1c0636;background:linear-gradient(90deg,#ff5fae,#ff9a5c)}
+form button:hover{background:linear-gradient(90deg,#ff8cc4,#ffd166)}
 
 /* ---------- footer ---------- */
 footer{padding:10px var(--side) calc(var(--bar) + 26px);display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-between}
 
 /* ---------- transport bar: the page as a timeline ---------- */
-#bar{position:fixed;inset:auto 0 0;z-index:5;height:var(--bar);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(12px,2vw,30px);align-items:center;padding:0 14px;background:rgba(12,6,36,.985);border-top:1px solid var(--line)}
+#bar{position:fixed;inset:auto 0 0;z-index:5;height:var(--bar);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(12px,2vw,30px);align-items:center;padding:0 14px;background:rgba(24,9,60,.97);border-top:1px solid var(--line)}
 #bar .btns{display:flex;gap:4px;align-items:center}
 #bar button{border:0;background:none;min-width:44px;height:44px;padding:0 8px;display:inline-flex;align-items:center;gap:9px;border-radius:6px;white-space:nowrap}
-#bar button:hover{background:rgba(189,178,224,.13)}
+#bar button:hover{background:rgba(223,205,246,.15)}
 #bar svg.ic{width:20px;height:20px;fill:currentColor;flex:none}
 #bar .dot{font-size:27px;line-height:1}
 #scrub{position:relative;height:100%;touch-action:none;cursor:ew-resize}
@@ -229,7 +230,7 @@ footer{padding:10px var(--side) calc(var(--bar) + 26px);display:flex;flex-wrap:w
     <h3 data-words>Probabilistic models for partially observed, time-structured data.</h3>
     <p class="body quiet" data-words>I'm a computational statistician with a PhD from Karolinska Institutet. I build probabilistic and statistical machine-learning methods — latent-state and semi-Markov models, Bayesian inference, simulation, and uncertainty-aware prediction — for large, noisy, individual-level longitudinal data.</p>
     <ul class="tags">
-      <li style="--c:#6a00a8">Bayesian inference</li><li style="--c:#8f0da4">Stochastic processes</li><li style="--c:#a62098">HMM / HSMM</li><li style="--c:#b83a6b">Uncertainty quantification</li>
+      <li style="--c:#0b6a99">Bayesian inference</li><li style="--c:#6b3fd0">Stochastic processes</li><li style="--c:#c21c84">HMM / HSMM</li><li style="--c:#c4432f">Uncertainty quantification</li>
     </ul>
   </div>
 </section>
@@ -256,7 +257,7 @@ footer{padding:10px var(--side) calc(var(--bar) + 26px);display:flex;flex-wrap:w
       <div class="knob"><label for="bw">Kernel bandwidth</label><input id="bw" type="range" min="-3" max="2" step="0.02" value="-0.8"><output class="dot" id="bwv" for="bw">0.27</output></div>
       <p class="say quiet" id="bwsay"></p>
     </div>
-    <figcaption class="small quiet">Simulated. Yellow is data, violet is the model: the same three components with different weights. Arrows are the normalised drift at 21 probes.</figcaption></figure>
+    <figcaption class="small quiet">Simulated. Orange is data, cyan is the model: the same three components with different weights. Arrows are the normalised drift at 21 probes.</figcaption></figure>
 </section>
 
 <section class="sec split paper" id="two-resolution" data-short="Two resolutions" data-year="2026">
@@ -303,7 +304,7 @@ footer{padding:10px var(--side) calc(var(--bar) + 26px);display:flex;flex-wrap:w
         <label><input type="radio" id="cut0" name="cut" value="0" checked>All days</label><label><input type="radio" id="cut30" name="cut" value="30">Hide 30</label><label><input type="radio" id="cut60" name="cut" value="60">Hide 60</label><label><input type="radio" id="cut90" name="cut" value="90">Hide 90</label></fieldset>
       <p class="say quiet" id="cutsay"></p>
     </div>
-    <figcaption class="small quiet">Simulated accounts over 240 days. Yellow accounts are the ones to flag.</figcaption></figure>
+    <figcaption class="small quiet">Simulated accounts over 240 days. Orange accounts are the ones to flag.</figcaption></figure>
 </section>
 
 <section class="sec split paper" id="postpartum" data-short="Postpartum" data-year="2021">
@@ -318,7 +319,7 @@ footer{padding:10px var(--side) calc(var(--bar) + 26px);display:flex;flex-wrap:w
       <div class="knob"><label for="cf">Decision cut-off</label><input id="cf" type="range" min="-1.6" max="2.8" step="0.01" value="0.67"><output class="dot" id="cfv" for="cf">0.67</output></div>
       <p class="say quiet" id="cfsay"></p>
     </div>
-    <figcaption class="small quiet">Simulated risk scores with the paper's AUC of 0.81. Yellow goes on to have symptoms, violet does not.</figcaption></figure>
+    <figcaption class="small quiet">Simulated risk scores with the paper's AUC of 0.81. Orange goes on to have symptoms, blue does not.</figcaption></figure>
 </section>
 
 <!-- ==================== CONTACT ==================== -->
@@ -356,7 +357,7 @@ footer{padding:10px var(--side) calc(var(--bar) + 26px);display:flex;flex-wrap:w
     <button id="play" type="button"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3.6v14H5zM11.4 3H15v14h-3.6z"/></svg><span class="vh">Pause motion</span></button>
     <button id="resample" type="button" title="Draw new noise and run it again"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 6.7 5h-2.2A5 5 0 1 1 10 5c1.3 0 2.5.5 3.4 1.3L11 8.7h6.5V2.2l-2.6 2.6A7 7 0 0 0 10 3z"/></svg><span class="lab">Resample</span><span class="dot lab" id="seed">2608</span></button>
   </div>
-  <nav id="scrub" aria-label="Sections"><svg aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#6a00a8"/><stop offset=".35" stop-color="#cc4778"/><stop offset=".7" stop-color="#fca636"/><stop offset="1" stop-color="#f0f921"/></linearGradient><clipPath id="gone"><rect id="gonerect" x="0" y="-10" width="0" height="60"/></clipPath></defs><path id="wave0" fill="rgba(189,178,224,.32)"/><path id="wave1" fill="url(#g)" clip-path="url(#gone)"/><circle id="head" r="6" cy="12" fill="#f6f1ff"/></svg><ol></ol></nav>
+  <nav id="scrub" aria-label="Sections"><svg aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#1fd6dc"/><stop offset=".3" stop-color="#8a5cf0"/><stop offset=".58" stop-color="#ff3da6"/><stop offset=".82" stop-color="#ff7d52"/><stop offset="1" stop-color="#ffd166"/></linearGradient><clipPath id="gone"><rect id="gonerect" x="0" y="-10" width="0" height="60"/></clipPath></defs><path id="wave0" fill="rgba(223,205,246,.34)"/><path id="wave1" fill="url(#g)" clip-path="url(#gone)"/><circle id="head" r="6" cy="12" fill="#fff6fb"/></svg><ol></ol></nav>
   <p id="read"><span>t<b class="dot" id="rt">0.00</b></span><span class="tv" title="Plug-in total variation between two sets of 3,000 samples on a 20 by 10 grid. It stays a little above zero because both sets are finite.">Total variation to target<b class="dot" id="rv">1.00</b></span></p>
 </div>
 <script>
@@ -383,10 +384,10 @@ const uniform=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.im
 const normal=u=>{let v=null;return()=>{if(v!==null){const w=v;v=null;return w}const m=Math.sqrt(-2*Math.log(1-u())),a=TAU*u();v=m*Math.sin(a);return m*Math.cos(a)}};
 let seed=2608;
 
-/* ---------- plasma colour map (polynomial fit), shared by the shader and the page ---------- */
-const PL=[[.058732,.023337,.543340],[2.176515,.238383,.753960],[-2.689460,-7.455851,3.110800],[6.130348,42.346188,-28.518855],[-11.107436,-82.666311,60.139848],[10.023066,71.413618,-54.072187],[-3.658714,-22.931535,18.191908]];
-const plasma=t=>[0,1,2].map(k=>{let v=0;for(let j=6;j>=0;j--)v=v*t+PL[j][k];return Math.round(clamp(v)*255)});
-const css=(t,a=1)=>`rgba(${plasma(t)},${a})`;
+/* ---------- sunset colour ramp, shared by the shader and the page ---------- */
+const RAMP=['0a3aa0','0088d4','00cfe0','7440ff','ff1a8c','ff5420','ffae00'].map(h=>[0,2,4].map(k=>parseInt(h.slice(k,k+2),16)/255));
+const ramp=t=>{const x=clamp(t)*(RAMP.length-1),i=Math.min(RAMP.length-2,x|0);return RAMP[i].map((c,k)=>Math.round(255*(c+(RAMP[i+1][k]-c)*(x-i))))};
+const css=(t,a=1)=>`rgba(${ramp(t)},${a})`;
 
 /* ---------- samples ---------- */
 const compact=Math.min(innerWidth,screen.width||innerWidth)<700;
@@ -501,9 +502,9 @@ function traces(){
 /* ---------- target 5: risk scores and a cut-off ---------- */
 const PH=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
 const CL={gap:1.2416,c:.67,k:.52};               // equal-variance binormal scores: AUC = PHI(gap / sqrt 2) = 0.81
-const paintRisk=d=>{for(let i=0;i<N;i++){const on=d[4*i+3]%2>.6,f=d[4*i]/CL.k+.55>CL.c;d[4*i+3]=(on?.93:.33)+(f?0:4)}};
+const paintRisk=d=>{for(let i=0;i<N;i++){const on=d[4*i+3]%2>.6,f=d[4*i]/CL.k+.55>CL.c;d[4*i+3]=(on?.9:.19)+(f?0:4)}};
 function risk(){
-  const u=uniform(seed+10),g=normal(u);const [data]=couple(fill(()=>{const on=u()<.12;return[(g()+(on?CL.gap:0)-.55)*CL.k,g()*.3,g()*.3,on?.93:.33]}));
+  const u=uniform(seed+10),g=normal(u);const [data]=couple(fill(()=>{const on=u()<.12;return[(g()+(on?CL.gap:0)-.55)*CL.k,g()*.3,g()*.3,on?.9:.19]}));
   paintRisk(data);return{data,ex:1.6,ey:.9,jit:0};
 }
 
@@ -511,13 +512,13 @@ function risk(){
 const osc=(a,w,b=0)=>t=>b+a*Math.sin(t*w);
 const SEC=[
   {id:'home',label:'Home',make:()=>textMix(['Sam','Andersson'],'PhD'),left:true,size:1.75,glow:1.25,yaw:osc(.05,.35),pitch:osc(.03,.27)},
-  {id:'about',label:'About',make:svensson,size:1.5,glow:1.7,yaw:osc(.62,.21),pitch:osc(.2,.17,.1)},
+  {id:'about',label:'About',make:svensson,size:1.5,glow:2.1,yaw:osc(.62,.21),pitch:osc(.2,.17,.1)},
   {id:'research',label:'Research',make:embed,size:1.45,glow:.7,yaw:t=>t*.16,pitch:osc(.16,.23,.24)},
-  {id:'certificates',make:mixture,size:1.5,glow:.8,yaw:osc(.13,.31),pitch:osc(.06,.2,.05)},
+  {id:'certificates',make:mixture,size:1.55,glow:1.25,yaw:osc(.13,.31),pitch:osc(.06,.2,.05)},
   {id:'two-resolution',make:bouts,size:1.5,glow:1.3,yaw:osc(.1,.24),pitch:()=>0},
   {id:'heavy-tails',make:towers,size:1.45,glow:1,yaw:t=>t*.14,pitch:osc(.05,.21,.42)},
   {id:'early-flags',make:traces,size:1.5,glow:1.15,yaw:osc(.1,.22,-.5),pitch:osc(.03,.2,.46)},
-  {id:'postpartum',make:risk,size:1.5,glow:.95,yaw:osc(.16,.23,.34),pitch:osc(.05,.19,.2)},
+  {id:'postpartum',make:risk,size:1.6,glow:1.7,yaw:osc(.16,.23,.34),pitch:osc(.05,.19,.2)},
   {id:'contact',label:'Contact',make:noiseBall,size:1.7,glow:1.15,yaw:osc(.05,.35),pitch:osc(.03,.27)}
 ].map((s,i)=>Object.assign(s,{i,el:document.getElementById(s.id),stage:$('.stage',document.getElementById(s.id)),state:0}));
 SEC.forEach(s=>{s.label=s.label||s.el.dataset.short});
@@ -525,12 +526,12 @@ const LAST=SEC.length-1;
 
 /* ---------- WebGL ---------- */
 const cloud=$('#cloud'),over=$('#over'),ink=over.getContext('2d');
-const gl=cloud.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'});
+const gl=cloud.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance'});
 const VS=`
 attribute vec4 aA,aB,aZ;
 uniform mat3 uRA,uRB,uQ;uniform vec4 uCA,uCB,uMix,uProbe,uLook,uView,uExtra;
 varying vec4 vC;
-vec3 plasma(float t){return clamp(${PL.map((c,j)=>`vec3(${c.map(x=>x.toFixed(6))})`).reduceRight((a,c)=>`(${c}+t*${a})`)},0.,1.);}
+vec3 ramp(float t){float x=clamp(t,0.,1.)*${(RAMP.length-1).toFixed(1)};vec3 c=vec3(${RAMP[0].map(v=>v.toFixed(4))});${RAMP.slice(1).map((c,i)=>`c=mix(c,vec3(${c.map(v=>v.toFixed(4))}),clamp(x-${i.toFixed(1)},0.,1.));`).join('')}return c;}
 float level(float w){return w<2.?1.:w<4.?.12:.36;}
 vec3 place(vec4 p,mat3 R,vec4 c){vec3 q=R*(p.xyz+c.w*aZ.xyz*vec3(1.,1.,.5))*c.z;float k=1500./(1500.-q.z);return vec3(c.x+q.x*k,c.y-q.y*k,k);}
 void main(){
@@ -543,12 +544,12 @@ void main(){
   v=mix(v,.1+.36*aZ.w,n*.85);
   float al=uLook.y*mix(lev,1.,n)*uMix.w*(1.-.45*n);
   if(uLook.w>=0.)al*=abs(mix(aA.w,aB.w,t)-uLook.w)<.02?2.:.28;
-  vC=vec4(plasma(v),al);
+  vC=vec4(ramp(v),al);
   gl_Position=vec4(x.x/uView.x*2.-1.,1.-x.y/uView.y*2.,0.,1.);
   gl_PointSize=uLook.x*uView.z*x.z*(1.+.25*n);
 }`;
 const FS=`precision mediump float;varying vec4 vC;uniform vec4 uSoft;
-void main(){float r=length(gl_PointCoord-.5)*2.;float a=uSoft.x>.5?pow(max(0.,1.-r),2.):smoothstep(1.,.35,r);gl_FragColor=vec4(vC.rgb*vC.a*a,1.);}`;
+void main(){float r=length(gl_PointCoord-.5)*2.;float a=uSoft.x>.5?pow(max(0.,1.-r),2.):smoothstep(1.,.35,r);gl_FragColor=vec4(vC.rgb*vC.a*a,0.);}`;
 let ok=!!gl,uni={},bufZ,bufSnap;
 if(ok)try{
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
@@ -556,7 +557,7 @@ if(ok)try{
   ['aA','aB','aZ'].forEach((n,i)=>gl.bindAttribLocation(P,i,n));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
   for(const n of['uRA','uRB','uQ','uCA','uCB','uMix','uProbe','uLook','uView','uExtra','uSoft'])uni[n]=gl.getUniformLocation(P,n);
   bufZ=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufZ);gl.bufferData(gl.ARRAY_BUFFER,Z,gl.STATIC_DRAW);bufSnap=gl.createBuffer();
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);[0,1,2].forEach(i=>gl.enableVertexAttribArray(i));gl.clearColor(8/255,4/255,26/255,1);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);[0,1,2].forEach(i=>gl.enableVertexAttribArray(i));gl.clearColor(0,0,0,0);
   root.classList.add('gl');
   cloud.addEventListener('webglcontextlost',()=>{ok=false;root.classList.remove('gl')});
 }catch(e){ok=false;console.warn('Cloud unavailable:',e.message)}
@@ -642,8 +643,8 @@ function draw(){
   gl.uniformMatrix3fv(uni.uRA,false,A.R);gl.uniformMatrix3fv(uni.uRB,false,B.R);gl.uniformMatrix3fv(uni.uQ,false,T.Q);
   gl.uniform4fv(uni.uCA,A.c);gl.uniform4fv(uni.uCB,B.c);gl.uniform4f(uni.uMix,t,T.s,T.burst,T.fade);gl.uniform4fv(uni.uProbe,T.probe);gl.uniform4fv(uni.uExtra,T.extra);gl.uniform4f(uni.uView,view.w,view.h,view.d,T.ref);
   const size=A.size+(B.size-A.size)*t,glow=(A.glow+(B.glow-A.glow)*t)*Math.sqrt(N/shown)*(compact?1.2:1),here=(t>.5?B:A).s,pick=pickHue!==null&&here&&here.id==='research'&&!jump?pickHue:-1;
-  gl.uniform4f(uni.uSoft,1,0,0,0);gl.uniform4f(uni.uLook,size*15,.021*glow,T.turn,pick);gl.drawArrays(gl.POINTS,0,shown/8|0);
-  gl.uniform4f(uni.uSoft,0,0,0,0);gl.uniform4f(uni.uLook,size,.56*glow,T.turn,pick);gl.drawArrays(gl.POINTS,0,shown);
+  gl.uniform4f(uni.uSoft,1,0,0,0);gl.uniform4f(uni.uLook,size*15,.027*glow,T.turn,pick);gl.drawArrays(gl.POINTS,0,shown/8|0);
+  gl.uniform4f(uni.uSoft,0,0,0,0);gl.uniform4f(uni.uLook,size,.44*glow,T.turn,pick);gl.drawArrays(gl.POINTS,0,shown);
 }
 
 /* ---------- line work over the cloud ---------- */
@@ -654,11 +655,11 @@ const TOP={
   research(F){const q=coords.map(c=>at(F,...c));ink.lineWidth=1.5;
     for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){ink.strokeStyle=css(.35+3*SIM[i][j],clamp(.12+4.5*SIM[i][j],0,.9));ink.lineWidth=.8+12*SIM[i][j];line([q[i],q[j]]);ink.stroke()}
     ink.font='600 15px "Schibsted Grotesk",system-ui,sans-serif';ink.textAlign='center';const up=q.map((c,i)=>({i,x:c[0],y:c[1]-F.c[2]*.21})).sort((a,b)=>b.y-a.y);up.forEach((a,k)=>{for(let m=0;m<k;m++){const b=up[m];if(Math.abs(a.x-b.x)<108&&b.y-a.y<21)a.y=b.y-21}});
-    up.forEach(({i,x,y})=>{const c=[x,y],on=pickHue===null||pickHue===papers[i].hue;ink.globalAlpha*=on?1:.35;ink.lineWidth=5;ink.strokeStyle='rgba(8,4,26,.85)';ink.lineJoin='round';ink.strokeText(papers[i].short,c[0],y);ink.fillStyle='#f6f1ff';ink.fillText(papers[i].short,c[0],y);ink.globalAlpha/=on?1:.35})},
-  certificates(F){ink.font='700 17px "Schibsted Grotesk",system-ui,sans-serif';ink.textAlign='center';[[-.95,'data',.95],[0,'model',.42],[.95,'data',.95]].forEach(([x,w,v])=>{const q=at(F,x,.74,0);ink.fillStyle=v<.5?'#e58cf0':css(v);ink.fillText(w,q[0],q[1])});const tau=Math.exp(+bw.value);probes.forEach(([x,y])=>{const a=at(F,x,y,.3),b=at(F,x+drift(x,y,tau)*.42,y,.3);ink.fillStyle='#f6f1ff';ink.beginPath();ink.arc(a[0],a[1],2.6,0,TAU);ink.fill();ink.strokeStyle='#f6f1ff';arrow(a[0],a[1],b[0]-a[0],b[1]-a[1],2)})},
-  'heavy-tails'(F){const r=.955,pts=Array.from({length:97},(_,i)=>at(F,r*Math.cos(i/96*TAU),HT.u-.55,r*Math.sin(i/96*TAU)));ink.strokeStyle='#f6f1ff';ink.lineWidth=1.6;line(pts);ink.stroke();ink.fillStyle='rgba(246,241,255,.05)';ink.fill()},
-  'early-flags'(F){if(!TR.hide)return;const x=(1-TR.hide/TR.T-.5)*3,q=[[x,-.35,1],[x,.62,1],[x,.62,-1],[x,-.35,-1]].map(c=>at(F,...c));line(q,true);ink.fillStyle='rgba(246,241,255,.07)';ink.fill();ink.strokeStyle='#f6f1ff';ink.lineWidth=1.4;ink.stroke()},
-  postpartum(F){const x=(CL.c-.55)*CL.k,q=[[x,-.86,-.6],[x,.86,-.6],[x,.86,.6],[x,-.86,.6]].map(c=>at(F,...c));line(q,true);ink.fillStyle='rgba(246,241,255,.07)';ink.fill();ink.strokeStyle='#f6f1ff';ink.lineWidth=1.6;ink.stroke()}
+    up.forEach(({i,x,y})=>{const c=[x,y],on=pickHue===null||pickHue===papers[i].hue;ink.globalAlpha*=on?1:.35;ink.lineWidth=5;ink.strokeStyle='rgba(23,10,58,.85)';ink.lineJoin='round';ink.strokeText(papers[i].short,c[0],y);ink.fillStyle='#fff6fb';ink.fillText(papers[i].short,c[0],y);ink.globalAlpha/=on?1:.35})},
+  certificates(F){ink.font='700 17px "Schibsted Grotesk",system-ui,sans-serif';ink.textAlign='center';[[-.95,'data',.95],[0,'model',.42],[.95,'data',.95]].forEach(([x,w,v])=>{const q=at(F,x,.74,0);ink.fillStyle=v<.5?'#7df1f4':css(v);ink.fillText(w,q[0],q[1])});const tau=Math.exp(+bw.value);probes.forEach(([x,y])=>{const a=at(F,x,y,.3),b=at(F,x+drift(x,y,tau)*.42,y,.3);ink.fillStyle='#fff6fb';ink.beginPath();ink.arc(a[0],a[1],2.6,0,TAU);ink.fill();ink.strokeStyle='#fff6fb';arrow(a[0],a[1],b[0]-a[0],b[1]-a[1],2)})},
+  'heavy-tails'(F){const r=.955,pts=Array.from({length:97},(_,i)=>at(F,r*Math.cos(i/96*TAU),HT.u-.55,r*Math.sin(i/96*TAU)));ink.strokeStyle='#fff6fb';ink.lineWidth=1.6;line(pts);ink.stroke();ink.fillStyle='rgba(246,241,255,.05)';ink.fill()},
+  'early-flags'(F){if(!TR.hide)return;const x=(1-TR.hide/TR.T-.5)*3,q=[[x,-.35,1],[x,.62,1],[x,.62,-1],[x,-.35,-1]].map(c=>at(F,...c));line(q,true);ink.fillStyle='rgba(246,241,255,.07)';ink.fill();ink.strokeStyle='#fff6fb';ink.lineWidth=1.4;ink.stroke()},
+  postpartum(F){const x=(CL.c-.55)*CL.k,q=[[x,-.86,-.6],[x,.86,-.6],[x,.86,.6],[x,-.86,.6]].map(c=>at(F,...c));line(q,true);ink.fillStyle='rgba(246,241,255,.07)';ink.fill();ink.strokeStyle='#fff6fb';ink.lineWidth=1.6;ink.stroke()}
 };
 const H2=[[0,0]];for(const[r,n]of[[34,6],[68,12]])for(let i=0;i<n;i++)H2.push([r*Math.cos(i/n*TAU),r*Math.sin(i/n*TAU)]);
 function overlay(){
@@ -670,7 +671,7 @@ function overlay(){
     const F=T.t>.5?T.B:T.A,h=24,R=170,gx=[],yx=[],o=[0,0],M=5000;
     for(let i=0;i<M;i++){where(i,o);if(Math.abs(o[0]-mouse.x)<R&&Math.abs(o[1]-mouse.y)<R)gx.push(o[0],o[1]);put(F,i+M,o);if(Math.abs(o[0]-mouse.x)<R&&Math.abs(o[1]-mouse.y)<R)yx.push(o[0],o[1])}
     const pull=(P,x,y)=>{let s=0,u=0,v=0;for(let i=0;i<P.length;i+=2){const a=P[i]-x,b=P[i+1]-y,e=Math.exp(-(a*a+b*b)/(2*h*h));s+=e;u+=e*a;v+=e*b}return s>.35?[u/s,v/s]:null};
-    dirty=true;ink.strokeStyle='#f6f1ff';H2.forEach(([a,b])=>{const x=mouse.x+a,y=mouse.y+b,g=pull(gx,x,y),q=pull(yx,x,y);if(!g||!q)return;ink.globalAlpha=mouse.on*.8;ink.fillStyle='#f6f1ff';ink.beginPath();ink.arc(x,y,1.7,0,TAU);ink.fill();const u=(q[0]-g[0])*2.4,v=(q[1]-g[1])*2.4;ink.globalAlpha=mouse.on*clamp(Math.hypot(u,v)/9,.15,.95);arrow(x,y,u,v,1.5)});ink.globalAlpha=1}
+    dirty=true;ink.strokeStyle='#fff6fb';H2.forEach(([a,b])=>{const x=mouse.x+a,y=mouse.y+b,g=pull(gx,x,y),q=pull(yx,x,y);if(!g||!q)return;ink.globalAlpha=mouse.on*.8;ink.fillStyle='#fff6fb';ink.beginPath();ink.arc(x,y,1.7,0,TAU);ink.fill();const u=(q[0]-g[0])*2.4,v=(q[1]-g[1])*2.4;ink.globalAlpha=mouse.on*clamp(Math.hypot(u,v)/9,.15,.95);arrow(x,y,u,v,1.5)});ink.globalAlpha=1}
 }
 
 /* ---------- total variation between the cloud and where it is heading ---------- */
@@ -722,13 +723,13 @@ temp.addEventListener('input',showOdds);temp.addEventListener('change',roll);sho
 setInterval(()=>{if(motion&&!document.hidden&&scrollY<innerHeight*.7)roll()},3200);
 
 /* ---------- index of papers ---------- */
-$('#index').innerHTML=papers.map((p,i)=>`<li data-i="${i}"><span class="dot yr">${p.year}</span><a href="#${p.id}">${p.title.replace(/[^\s]+-[^\s]+/g,'<span class="nb">$&</span>')}<span class="small quiet">${p.venue.replace(/, \d{4}$/,'')}</span></a><span class="map" role="img" aria-label="${papers.map((q,j)=>j===i?'':q.short+' '+SIM[i][j].toFixed(2)).filter(Boolean).join(', ')}">${SIM[i].map((s,j)=>{const v=i===j?1:clamp(s/.2)*.72+.06;return`<i style="background:${css(v)};color:${v>.62?'#1a0833':'#f6f1ff'}" title="${papers[j].short}">${i===j?'1':s.toFixed(2).slice(1)}</i>`}).join('')}</span></li>`).join('');
+$('#index').innerHTML=papers.map((p,i)=>`<li data-i="${i}"><span class="dot yr">${p.year}</span><a href="#${p.id}">${p.title.replace(/[^\s]+-[^\s]+/g,'<span class="nb">$&</span>')}<span class="small quiet">${p.venue.replace(/, \d{4}$/,'')}</span></a><span class="map" role="img" aria-label="${papers.map((q,j)=>j===i?'':q.short+' '+SIM[i][j].toFixed(2)).filter(Boolean).join(', ')}">${SIM[i].map((s,j)=>{const v=i===j?1:clamp(s/.2)*.72+.06;return`<i style="background:${css(v)};color:${(([r,g,b])=>r*.3+g*.59+b*.11>128)(ramp(v))?'#1c0636':'#fff6fb'}" title="${papers[j].short}">${i===j?'1':s.toFixed(2).slice(1)}</i>`}).join('')}</span></li>`).join('');
 $$('#index li').forEach(l=>{const on=()=>pickHue=papers[l.dataset.i].hue,off=()=>pickHue=null;l.addEventListener('pointerenter',on);l.addEventListener('pointerleave',off);l.addEventListener('focusin',on);l.addEventListener('focusout',off)});
 
 /* ---------- words: resolve in random order, shaded by tf-idf weight in the summaries ---------- */
 function split(el,p){const r=uniform(seed+el.textContent.length),walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
   nodes.forEach(n=>{const f=document.createDocumentFragment();n.data.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.append(w);return}const s=document.createElement('span');s.className='w';s.style.setProperty('--r',r().toFixed(2));
-    if(!p)s.textContent=w;else w.split(/([A-Za-zåäöÅÄÖ]+)/).forEach(b=>{const v=p.key.has(stem(b))?p.v[stem(b)]/p.top:0;if(v){const m=document.createElement('span');m.className='h';m.textContent=b;m.style.background=css(.1+.6*v,.3+.45*v);s.append(m)}else s.append(b)});f.append(s)});n.replaceWith(f)})}
+    if(!p)s.textContent=w;else w.split(/([A-Za-zåäöÅÄÖ]+)/).forEach(b=>{const v=p.key.has(stem(b))?p.v[stem(b)]/p.top:0;if(v){const m=document.createElement('span');m.className='h';m.textContent=b;m.style.background=css(.46+.26*v,.3+.32*v);s.append(m)}else s.append(b)});f.append(s)});n.replaceWith(f)})}
 $$('[data-words]').forEach(e=>split(e));
 papers.forEach(p=>{const e=$('.sum',p.el);p.key=new Set([...new Set(words(e.textContent))].sort((a,b)=>p.v[b]-p.v[a]).slice(0,8));split(e,p)});
 { const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -22% 0px'});SEC.forEach(s=>$$(':scope>div',s.el).forEach(d=>io.observe(d))); }
