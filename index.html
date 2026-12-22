@@ -47,6 +47,11 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:
 #cloud{z-index:0}#over{z-index:1}
 header,main,footer{position:relative;z-index:2}
 
+#cur{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .12s}#cur svg{position:absolute;left:0;top:0;overflow:visible}
+#cur .lit{opacity:var(--lit)}#cur .lit2{opacity:var(--lit2)}#cur[data-pose=point] .thumb,#cur[data-pose=thumb] .point{display:none}
+html.cur,html.cur *{cursor:none!important}html.cur #cur{opacity:1}
+@media print{#cur{display:none}}
+
 /* ---------- top line ---------- */
 header{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:4px clamp(16px,2.4vw,34px);padding:18px var(--side);z-index:3}
 header a{text-decoration:none;padding:10px 0;color:var(--ink-2)}
@@ -529,7 +534,7 @@ const cloud=$('#cloud'),over=$('#over'),ink=over.getContext('2d');
 const gl=cloud.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance'});
 const VS=`
 attribute vec4 aA,aB,aZ;
-uniform mat3 uRA,uRB,uQ;uniform vec4 uCA,uCB,uMix,uProbe,uLook,uView,uExtra;
+uniform mat3 uRA,uRB,uQ;uniform vec4 uCA,uCB,uMix,uPoke,uLamp,uLook,uView,uExtra;
 varying vec4 vC;
 vec3 ramp(float t){float x=clamp(t,0.,1.)*${(RAMP.length-1).toFixed(1)};vec3 c=vec3(${RAMP[0].map(v=>v.toFixed(4))});${RAMP.slice(1).map((c,i)=>`c=mix(c,vec3(${c.map(v=>v.toFixed(4))}),clamp(x-${i.toFixed(1)},0.,1.));`).join('')}return c;}
 float level(float w){return w<2.?1.:w<4.?.12:.36;}
@@ -538,15 +543,17 @@ void main(){
   vec3 a=place(aA,uRA,uCA),b=place(aB,uRB,uCB);float t=uMix.x;
   vec3 x=mix(a,b,t);vec3 z=uQ*aZ.xyz;
   float s=uMix.y+uMix.z*(.35+.65*uMix.z/uView.w)+step(uExtra.x,aZ.w)*uExtra.y;x.xy+=z.xy*s;
-  vec2 d=x.xy-uProbe.xy;float w=(x.x-uExtra.z)/70.,g=exp(-dot(d,d)/(2.*uProbe.z*uProbe.z))*uProbe.w+exp(-w*w)*uExtra.w,h=6.2831853*fract(aZ.w*4096.)+uLook.z;x.xy+=sqrt(-2.*log(max(aZ.w,1e-5)))*vec2(cos(h),sin(h))*g;
+  float w=(x.x-uExtra.z)/70.,g=exp(-w*w)*uExtra.w,h=6.2831853*fract(aZ.w*4096.)+uLook.z;x.xy+=sqrt(-2.*log(max(aZ.w,1e-5)))*vec2(cos(h),sin(h))*g;
+  vec2 d=x.xy-uPoke.xy;float q=length(d)+.01;x.xy+=d/q*uPoke.w*exp(-q*q/(2.*uPoke.z*uPoke.z))*(.55+.9*fract(aZ.w*977.));
+  d=x.xy-uLamp.xy;float lamp=uLamp.w*exp(-dot(d,d)/(2.*uLamp.z*uLamp.z));
   float v=mix(mod(aA.w,2.),mod(aB.w,2.),t),lev=mix(level(aA.w),level(aB.w),t);
   float n=clamp(s/uView.w*7.+g*.03,0.,1.);
   v=mix(v,.1+.36*aZ.w,n*.85);
   float al=uLook.y*mix(lev,1.,n)*uMix.w*(1.-.45*n);
   if(uLook.w>=0.)al*=abs(mix(aA.w,aB.w,t)-uLook.w)<.02?2.:.28;
-  vC=vec4(ramp(v),al);
+  vC=vec4(ramp(v)+vec3(.35,.05,.2)*lamp,al*(1.+1.9*lamp));
   gl_Position=vec4(x.x/uView.x*2.-1.,1.-x.y/uView.y*2.,0.,1.);
-  gl_PointSize=uLook.x*uView.z*x.z*(1.+.25*n);
+  gl_PointSize=uLook.x*uView.z*x.z*(1.+.25*n)*(1.+.55*lamp);
 }`;
 const FS=`precision mediump float;varying vec4 vC;uniform vec4 uSoft;
 void main(){float r=length(gl_PointCoord-.5)*2.;float a=uSoft.x>.5?pow(max(0.,1.-r),2.):smoothstep(1.,.35,r);gl_FragColor=vec4(vC.rgb*vC.a*a,0.);}`;
@@ -555,7 +562,7 @@ if(ok)try{
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
   const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));
   ['aA','aB','aZ'].forEach((n,i)=>gl.bindAttribLocation(P,i,n));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);
-  for(const n of['uRA','uRB','uQ','uCA','uCB','uMix','uProbe','uLook','uView','uExtra','uSoft'])uni[n]=gl.getUniformLocation(P,n);
+  for(const n of['uRA','uRB','uQ','uCA','uCB','uMix','uPoke','uLamp','uLook','uView','uExtra','uSoft'])uni[n]=gl.getUniformLocation(P,n);
   bufZ=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufZ);gl.bufferData(gl.ARRAY_BUFFER,Z,gl.STATIC_DRAW);bufSnap=gl.createBuffer();
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);[0,1,2].forEach(i=>gl.enableVertexAttribArray(i));gl.clearColor(0,0,0,0);
   root.classList.add('gl');
@@ -581,9 +588,9 @@ const EYE=[1,0,0,0,1,0,0,0,1];
 /* ---------- state of the transport ---------- */
 let sweep=0,clock=0,last=0,p=0,dp=0,prev=0,jump=null,goal=null,settle=0,burst=1,held=true,burst0=0,q0=.7,q1=.4;
 let motion=keep.get('motion')?keep.get('motion')==='on':!matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mouse={x:-1e4,y:-1e4,sx:0,sy:0,on:0,t:-9};
+const mouse={x:-1e4,y:-1e4,px:0,vx:0,sx:0,sy:0,tilt:0,glow:1,hit:-9,flick:-9,seen:false,field:false,link:false,down:false};
 const snap=new Float32Array(N*4);
-const T={A:null,B:null,t:0,s:0,burst:0,fade:1,extra:[2,0,0,0],probe:[0,0,1,0],turn:0};     // what is on screen now
+const T={A:null,B:null,t:0,s:0,burst:0,fade:1,extra:[2,0,0,0],poke:[0,0,1,0],lamp:[0,0,1,0],turn:0};     // what is on screen now
 function frameOf(s,x=ready(s)){
   const k=Math.min(s.w/2/x.ex,s.h/2/x.ey),mid=view.h/2,f=innerWidth<960?1:.74,cy=s.y+s.h/2-scrollY-(x.lift||0)*-k;
   return{x,R:rot(s.yaw(clock)+(x.yaw||0)+mouse.sx*(x.text?.05:.12),s.pitch(clock)+(x.pitch||0)+mouse.sy*(x.text?.04:.08)),
@@ -596,7 +603,9 @@ function where(i,o,base){ // the shader's position, on the CPU
   put(T.A,i,o1);put(T.B,i,o2);const j=4*i,Q=T.Q,a=Z[j],b=Z[j+1],c=Z[j+2],s=T.s+T.burst*(.35+.65*T.burst/T.ref)+(!base&&Z[j+3]>=T.extra[0]?T.extra[1]:0);
   const zx=Q[0]*a+Q[3]*b+Q[6]*c,zy=Q[1]*a+Q[4]*b+Q[7]*c;let x=o1[0]+(o2[0]-o1[0])*T.t+zx*s,y=o1[1]+(o2[1]-o1[1])*T.t+zy*s;
   if(base){o[0]=x;o[1]=y;return o}
-  const P=T.probe,E=T.extra,g=(P[3]?Math.exp(-((x-P[0])**2+(y-P[1])**2)/(2*P[2]*P[2]))*P[3]:0)+(E[3]?Math.exp(-(((x-E[2])/70)**2))*E[3]:0);if(g>.01){const w=Z[j+3],r=Math.sqrt(-2*Math.log(Math.max(w,1e-5)))*g,h=TAU*(w*4096%1)+T.turn;x+=r*Math.cos(h);y+=r*Math.sin(h)}o[0]=x;o[1]=y;return o;
+  const E=T.extra,g=E[3]?Math.exp(-(((x-E[2])/70)**2))*E[3]:0,w=Z[j+3];if(g>.01){const r=Math.sqrt(-2*Math.log(Math.max(w,1e-5)))*g,h=TAU*(w*4096%1)+T.turn;x+=r*Math.cos(h);y+=r*Math.sin(h)}
+  const K=T.poke;if(K[3]){const a=x-K[0],b=y-K[1],q=Math.hypot(a,b)+.01,f=K[3]*Math.exp(-q*q/(2*K[2]*K[2]))*(.55+.9*(w*977%1))/q;x+=a*f;y+=b*f}
+  o[0]=x;o[1]=y;return o;
 }
 function freeze(){ // keep the cloud exactly where it is and use that as the next starting distribution
   const o=[0,0],dA=T.A.data,dB=T.B.data;for(let i=0;i<N;i++){where(i,o,true);const j=4*i,w=T.t<.5?dA[j+3]:dB[j+3];snap[j]=o[0];snap[j+1]=-o[1];snap[j+2]=0;snap[j+3]=w}
@@ -611,6 +620,7 @@ function tick(now){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;clock2+=dt;if(motion)clock+=dt;
   const y=scrollY,want=chain(y),k=1-Math.exp(-dt*9);
   dp+=((want-prev)/Math.max(dt,.001)-dp)*Math.min(1,dt*10);prev=want;
+  moveHand(dt);
   if(!ok){head(want);return}
   mouse.sx+=((mouse.x>-1e3?mouse.x/view.w-.5:0)-mouse.sx)*Math.min(1,dt*3);mouse.sy+=((mouse.y>-1e3?mouse.y/view.h-.5:0)-mouse.sy)*Math.min(1,dt*3);
   /* which pair of targets, and how far between them */
@@ -629,8 +639,6 @@ function tick(now){
   T.s=motion?sig*(Math.sqrt(2*T.t*(1-T.t))*(jump?jump.kick:1)+rush):0;T.burst=motion||held?burst*ref:0;T.fade=motion?1:Math.pow(Math.abs(2*T.t-1),1.4);
   if(!motion)T.t=T.t<.5?0:1;
   T.Q=rot(q0+clock*.22,q1+clock*.13);T.turn=clock*.9%TAU;
-  const live=clock2-mouse.t<3.5&&motion?1:0;mouse.on+=(live-mouse.on)*Math.min(1,dt*5);
-  T.probe=[mouse.x,mouse.y,62,mouse.on>.02&&mouse.x>-1e3?mouse.on*15:0];
   /* three percent of the samples never settle, and a slow sweep redraws text column by column */
   const F=T.t>.5?T.B:T.A,txt=motion&&F.x&&F.x.text&&!jump&&burst<.02?1:0,sw=(clock2%9)/5;sweep+=(txt-sweep)*Math.min(1,dt*3);
   T.extra=[.97,ref*.95,F.c[0]-F.c[2]*(F.x?F.x.ex:0)-160+sw*(F.c[2]*(F.x?F.x.ex:0)*2+320),sw<1?sweep*9:0];
@@ -641,7 +649,7 @@ function draw(){
   const A=T.A,B=T.B,t=T.t;gl.viewport(0,0,cloud.width,cloud.height);gl.clear(gl.COLOR_BUFFER_BIT);
   [[0,A.vbo],[1,B.vbo],[2,bufZ]].forEach(([i,b])=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(i,4,gl.FLOAT,false,0,0)});
   gl.uniformMatrix3fv(uni.uRA,false,A.R);gl.uniformMatrix3fv(uni.uRB,false,B.R);gl.uniformMatrix3fv(uni.uQ,false,T.Q);
-  gl.uniform4fv(uni.uCA,A.c);gl.uniform4fv(uni.uCB,B.c);gl.uniform4f(uni.uMix,t,T.s,T.burst,T.fade);gl.uniform4fv(uni.uProbe,T.probe);gl.uniform4fv(uni.uExtra,T.extra);gl.uniform4f(uni.uView,view.w,view.h,view.d,T.ref);
+  gl.uniform4fv(uni.uCA,A.c);gl.uniform4fv(uni.uCB,B.c);gl.uniform4f(uni.uMix,t,T.s,T.burst,T.fade);gl.uniform4fv(uni.uPoke,T.poke);gl.uniform4fv(uni.uLamp,T.lamp);gl.uniform4fv(uni.uExtra,T.extra);gl.uniform4f(uni.uView,view.w,view.h,view.d,T.ref);
   const size=A.size+(B.size-A.size)*t,glow=(A.glow+(B.glow-A.glow)*t)*Math.sqrt(N/shown)*(compact?1.2:1),here=(t>.5?B:A).s,pick=pickHue!==null&&here&&here.id==='research'&&!jump?pickHue:-1;
   gl.uniform4f(uni.uSoft,1,0,0,0);gl.uniform4f(uni.uLook,size*15,.027*glow,T.turn,pick);gl.drawArrays(gl.POINTS,0,shown/8|0);
   gl.uniform4f(uni.uSoft,0,0,0,0);gl.uniform4f(uni.uLook,size,.44*glow,T.turn,pick);gl.drawArrays(gl.POINTS,0,shown);
@@ -661,17 +669,11 @@ const TOP={
   'early-flags'(F){if(!TR.hide)return;const x=(1-TR.hide/TR.T-.5)*3,q=[[x,-.35,1],[x,.62,1],[x,.62,-1],[x,-.35,-1]].map(c=>at(F,...c));line(q,true);ink.fillStyle='rgba(246,241,255,.07)';ink.fill();ink.strokeStyle='#fff6fb';ink.lineWidth=1.4;ink.stroke()},
   postpartum(F){const x=(CL.c-.55)*CL.k,q=[[x,-.86,-.6],[x,.86,-.6],[x,.86,.6],[x,-.86,.6]].map(c=>at(F,...c));line(q,true);ink.fillStyle='rgba(246,241,255,.07)';ink.fill();ink.strokeStyle='#fff6fb';ink.lineWidth=1.6;ink.stroke()}
 };
-const H2=[[0,0]];for(const[r,n]of[[34,6],[68,12]])for(let i=0;i<n;i++)H2.push([r*Math.cos(i/n*TAU),r*Math.sin(i/n*TAU)]);
 function overlay(){
   if(dirty){ink.setTransform(1,0,0,1,0,0);ink.clearRect(0,0,over.width,over.height);dirty=false}
   ink.setTransform(view.d,0,0,view.d,0,0);ink.lineCap='round';
   for(const[F,w]of[[T.A,1-T.t],[T.B,T.t]]){const s=F.s;if(F.fixed||!s||!TOP[s.id])continue;const a=Math.pow(w,5)*T.fade*(1-clamp(T.burst/T.ref*4));if(a<.02)continue;dirty=true;ink.globalAlpha=a;TOP[s.id](F)}
   ink.globalAlpha=1;
-  if(T.probe[3]>1&&!jump){ // drift at a few probes around the cursor: where the cloud should go to match its target
-    const F=T.t>.5?T.B:T.A,h=24,R=170,gx=[],yx=[],o=[0,0],M=5000;
-    for(let i=0;i<M;i++){where(i,o);if(Math.abs(o[0]-mouse.x)<R&&Math.abs(o[1]-mouse.y)<R)gx.push(o[0],o[1]);put(F,i+M,o);if(Math.abs(o[0]-mouse.x)<R&&Math.abs(o[1]-mouse.y)<R)yx.push(o[0],o[1])}
-    const pull=(P,x,y)=>{let s=0,u=0,v=0;for(let i=0;i<P.length;i+=2){const a=P[i]-x,b=P[i+1]-y,e=Math.exp(-(a*a+b*b)/(2*h*h));s+=e;u+=e*a;v+=e*b}return s>.35?[u/s,v/s]:null};
-    dirty=true;ink.strokeStyle='#fff6fb';H2.forEach(([a,b])=>{const x=mouse.x+a,y=mouse.y+b,g=pull(gx,x,y),q=pull(yx,x,y);if(!g||!q)return;ink.globalAlpha=mouse.on*.8;ink.fillStyle='#fff6fb';ink.beginPath();ink.arc(x,y,1.7,0,TAU);ink.fill();const u=(q[0]-g[0])*2.4,v=(q[1]-g[1])*2.4;ink.globalAlpha=mouse.on*clamp(Math.hypot(u,v)/9,.15,.95);arrow(x,y,u,v,1.5)});ink.globalAlpha=1}
 }
 
 /* ---------- total variation between the cloud and where it is heading ---------- */
@@ -706,8 +708,6 @@ play.addEventListener('click',()=>setMotion(!motion));showMotion();
 $('#resample').addEventListener('click',()=>{seed=1000+Math.floor(Math.random()*9000);$('#seed').textContent=seed;const u=uniform(seed);q0=u()*TAU;q1=u()*TAU;held=false;burst0=Math.max(clock2,1.01);dice=uniform(seed+1);roll()});
 
 /* ---------- pointer ---------- */
-addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=clock2},{passive:true});
-document.addEventListener('pointerleave',()=>mouse.t=-9);
 
 /* ---------- role: a softmax with a temperature ---------- */
 const ROLES=[['computational statistician',2.3],['probabilistic modeller',1.7],['doctor of philosophy',1.3],['data scientist',.6]];
@@ -755,6 +755,37 @@ msg.addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(()=>{const 
 form.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(form),v=k=>(d.get(k)||'').trim(),name=v('name'),email=v('email');
   location.href=`mailto:${form.dataset.email}?subject=${encodeURIComponent(v('subject')||'Message from '+name)}&body=${encodeURIComponent(v('message')+'\n\n— '+name+(email?' ('+email+')':''))}`});
 $('#year').textContent=new Date().getFullYear();
+
+/* ---------- the cursor: a small neon hand that lights the dots around it ---------- */
+const HAND_SIZE=.5;                                             // 1 is about 110 pixels tall
+const FIELD='textarea,input:not([type=range]):not([type=radio]),form .f label',LINK='a,button,label,summary,input[type=range],input[type=radio],#scrub';
+const neon=document.createElement('div'),ease=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r*dt));
+{ const PINK='#ff2e93',CYAN='#2fe0ea',GOLD='#ffc233',DARK='#1b0638';
+  const pill=(x,y,w,h,r)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${2*r-w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2*r-h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+  const glass=(d,c,w=7.6)=>[[4.2,.12],[2.7,.2],[1.7,.38],[1,1]].map(([k,a])=>`<path d="${d}" stroke="${c}" stroke-opacity="${a}" stroke-width="${+(w*k).toFixed(1)}"/>`).join('')+`<path d="${d}" stroke="#fff" stroke-opacity=".92" stroke-width="${+(w*.38).toFixed(1)}"/>`; // glow, tube, white-hot core
+  const board=d=>`<path d="${d}" fill="${DARK}" stroke="${DARK}" stroke-width="24" opacity=".9"/>`;
+  const hand='M-10 47V10.5A10 10 0 0 1 10 10.5V36A9 9 0 0 1 28 37V40A8.3 8.3 0 0 1 44.5 42V46A7 7 0 0 1 58 48V62C58 74 53.5 80 48 87H4C-4 81-9 76-15 70L-33 53.5A8.7 8.7 0 0 1-21 41z',cuff=pill(-3,95,58,15,7.5);
+  const thumb='M-7 34L-10.5 12A10.5 10.5 0 0 1 10 7.5L18 32H34V86H-15A6.4 6.4 0 0 1-15 73.2A6.4 6.4 0 0 1-15 60.4A6.4 6.4 0 0 1-15 47.6A6.7 6.7 0 0 1-15 34z',cuff2=pill(42,31,16,56,8);
+  neon.id='cur';neon.setAttribute('aria-hidden','true');
+  neon.innerHTML=`<svg width="1" height="1"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="point">${board(hand)}${board(cuff)}<g class="lit">${glass(hand,PINK)}${glass('M10 41V53M28 45V56M44.5 50V59',PINK,6)}</g><g class="lit2">${glass(cuff,CYAN)}${glass('M9 102.5H43',GOLD,4)}</g></g><g class="thumb">${board(thumb)}${board(cuff2)}<g class="lit">${glass(thumb,GOLD)}${glass('M-9 47.4H9M-9 60.2H9M-9 73H9',GOLD,6)}</g><g class="lit2">${glass(cuff2,CYAN)}</g></g></g></svg>`;
+  document.body.append(neon);
+}
+const show=()=>root.classList.toggle('cur',mouse.seen&&!mouse.field),leave=()=>{mouse.seen=mouse.down=false;show()};
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(!mouse.seen){mouse.seen=true;mouse.px=e.clientX;mouse.flick=clock2}mouse.x=e.clientX;mouse.y=e.clientY;neon.style.transform=`translate3d(${mouse.x}px,${mouse.y}px,0)`;show()},{passive:true});
+addEventListener('pointerover',e=>{const t=e.target;if(e.pointerType==='touch'||!t.closest)return;mouse.field=!!t.closest(FIELD);mouse.link=!mouse.field&&!!t.closest(LINK);show()},{passive:true});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return leave();mouse.down=true;mouse.hit=mouse.flick=clock2},{passive:true});
+addEventListener('pointerup',()=>mouse.down=false,{passive:true});addEventListener('pointercancel',leave,{passive:true});root.addEventListener('pointerleave',leave);
+const buzz=a=>a<0||a>.42||!motion?1:[.1,1,.2,1,.5,1][a/.42*6|0];   // a tube catching
+function moveHand(dt){ // once a frame, before the cloud is drawn
+  T.poke=[0,0,1,0];T.lamp=[0,0,1,0];if(!mouse.seen||mouse.field)return;
+  const pose=mouse.link?'thumb':'point';if(pose!==neon.dataset.pose){neon.dataset.pose=pose;mouse.flick=clock2}
+  if(dt>0)mouse.vx=ease(mouse.vx,(mouse.x-mouse.px)/dt,16,dt);mouse.px=mouse.x;mouse.tilt=ease(mouse.tilt,motion?clamp(mouse.vx*.008,-10,10):0,8,dt);
+  const a=clock2-mouse.flick,on=buzz(a),hum=motion?.95+.05*Math.sin(clock*47)*Math.sin(clock*3.1):1,hit=clock2-mouse.hit;mouse.glow=ease(mouse.glow,on,18,dt);
+  neon.style.setProperty('--lit',.12+.88*on*hum);neon.style.setProperty('--lit2',.12+.88*buzz(a-.09));
+  neon.firstChild.firstChild.setAttribute('transform',`rotate(${(pose==='point'?-27:4)+mouse.tilt}) scale(${HAND_SIZE*(mouse.down?.93:1)})`);
+  T.lamp=[mouse.x+20*HAND_SIZE,mouse.y+38*HAND_SIZE,84,.95*mouse.glow*hum];
+  if(motion&&hit<.5)T.poke=[mouse.x,mouse.y,34+190*hit,60*(1-hit/.5)**2];
+}
 
 /* ---------- start ---------- */
 let touched=false;['wheel','touchstart','keydown','pointerdown'].forEach(e=>addEventListener(e,()=>touched=true,{once:true,passive:true}));
